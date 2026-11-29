@@ -494,12 +494,14 @@ body {
 }
 
 .attachment-preview-item img {
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
-    object-fit: cover;
+    display: block !important;
+    width: 80px !important;
+    height: 80px !important;
+    max-width: 80px !important;
+    max-height: 80px !important;
+    object-fit: cover !important;
+    border-radius: 8px !important;
 }
-
 /* =========================================
    INPUT AREA
 ========================================= */
