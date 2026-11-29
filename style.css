@@ -1745,3 +1745,181 @@ body {
     object-fit: cover;
     border-radius: 10px;
 }
+
+/* =====================================
+   AI ASTRA — FULL-SCREEN VOICE MODE
+===================================== */
+
+.voice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    box-sizing: border-box;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(40, 75, 160, 0.25),
+            transparent 55%
+        ),
+        #080d1b;
+
+    color: white;
+    text-align: center;
+}
+
+/* Keep the voice screen hidden when closed */
+
+.voice-overlay[hidden] {
+    display: none !important;
+}
+
+/* Close button */
+
+.voice-close {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+
+    width: 44px;
+    height: 44px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+
+    font-size: 30px;
+    cursor: pointer;
+}
+
+/* Voice title */
+
+.voice-title {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* Voice status */
+
+.voice-status {
+    color: #b7c5e8;
+    font-size: 15px;
+    margin-bottom: 55px;
+}
+
+/* Animated voice orb */
+
+.voice-orb {
+    width: 170px;
+    height: 170px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 35% 30%,
+            #a8d8ff,
+            #477cff 45%,
+            #7546e8 75%,
+            #171b52
+        );
+
+    box-shadow:
+        0 0 35px rgba(70, 130, 255, 0.5),
+        0 0 90px rgba(120, 70, 255, 0.3);
+
+    font-size: 55px;
+
+    animation: voiceOrbAnimation 3s ease-in-out infinite;
+}
+
+@keyframes voiceOrbAnimation {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow:
+            0 0 35px rgba(70, 130, 255, 0.5),
+            0 0 90px rgba(120, 70, 255, 0.3);
+    }
+
+    50% {
+        transform: scale(1.09);
+        box-shadow:
+            0 0 55px rgba(70, 130, 255, 0.7),
+            0 0 120px rgba(120, 70, 255, 0.45);
+    }
+}
+
+/* Voice buttons */
+
+.voice-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+
+    margin-top: 65px;
+}
+
+.voice-controls button {
+    min-width: 90px;
+    padding: 13px 20px;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 25px;
+
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.voice-controls button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.voice-controls .voice-start {
+    background: #477cff;
+    border-color: #477cff;
+}
+
+/* Mobile voice screen */
+
+@media (max-width: 600px) {
+    .voice-title {
+        font-size: 23px;
+    }
+
+    .voice-orb {
+        width: 145px;
+        height: 145px;
+    }
+
+    .voice-controls {
+        gap: 8px;
+    }
+
+    .voice-controls button {
+        min-width: 80px;
+        padding: 12px 15px;
+    }
+}
