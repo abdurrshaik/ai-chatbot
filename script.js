@@ -1548,32 +1548,60 @@ form.addEventListener("submit", async function (event) {
         );
 
         // =====================================
-        // WEATHER INFORMATION
-        // =====================================
+// WEATHER AND LOCATION MEMORY
+// =====================================
 
-        const asksWeather =
-            /\b(weather|temperature|rain|forecast|wind|humidity)\b/i
-                .test(latestMessage.text || "");
+const asksWeather =
+    /\b(weather|temperature|rain|forecast|wind|humidity)\b/i
+        .test(latestMessage.text || "");
 
-        let weather = null;
+// Reuse weather information from this conversation.
+let weather = chat.weatherContext || null;
 
-        if (asksWeather) {
-            try {
-                setAttachmentStatus(
-                    "Checking current weather...",
-                    false
-                );
+if (asksWeather) {
 
-                weather = await getCurrentWeather();
+    try {
 
-            } catch (error) {
-                console.warn("Weather lookup failed:", error);
+        setAttachmentStatus(
+            "Checking current weather...",
+            false
+        );
 
-                weather = {
-                    error: "Weather information is unavailable."
-                };
-            }
-        }
+        const freshWeather = await getCurrentWeather();
+
+        // Save weather information without storing exact coordinates.
+        weather = {
+
+            location: {
+                place: freshWeather.location.place,
+                district: freshWeather.location.district,
+                state: freshWeather.location.state,
+                country: freshWeather.location.country
+            },
+
+            current: freshWeather.current,
+
+            forecast: freshWeather.forecast,
+
+            timezone: freshWeather.timezone
+
+        };
+
+        // Remember weather information in this conversation.
+        chat.weatherContext = weather;
+
+        saveConversations();
+
+    } catch (error) {
+
+        console.warn("Weather lookup failed:", error);
+
+        // Use previously retrieved weather if available.
+        weather = chat.weatherContext || {
+            error: "Weather information is unavailable."
+        };
+    }
+}
 
         // =====================================
         // SEND REQUEST TO CLOUDFLARE WORKER
