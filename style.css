@@ -1684,3 +1684,35 @@ body {
     background-position: center;
     font-weight: 600;
 }
+/* =================================
+   AI ASTRA - MOBILE BUTTON FIX
+================================= */
+
+/* Remove grey box around attachment button */
+#attachBtn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 50% !important;
+}
+
+/* Remove grey box around header profile */
+#headerProfileBtn,
+#sidebarProfileBtn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Keep profile avatars circular */
+#headerProfileBtn .profile-avatar,
+#sidebarProfileBtn .profile-avatar {
+    border-radius: 50% !important;
+    overflow: hidden;
+}
+
+/* Keep attachment icon visible */
+#attachBtn i,
+#attachBtn svg {
+    background: transparent !important;
+}
