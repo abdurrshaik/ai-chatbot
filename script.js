@@ -1309,256 +1309,309 @@ updateKeyboardPosition();
 
 
     // =========================================
-    // SEND CHAT MESSAGE
-    // =========================================
+// SEND CHAT MESSAGE — AI ASTRA
+// Text + Images + History + Weather + Search
+// =========================================
 
-    form.addEventListener("submit", async function (event) {
-        event.preventDefault();
+form.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-        if (isSending) return;
+    if (isSending) return;
 
-        const userText = input.value.trim();
+    const userText = input.value.trim();
 
-        if (!userText && selectedImages.length === 0) {
-            return;
-        }
+    if (!userText && selectedImages.length === 0) {
+        return;
+    }
 
-        const chat = getCurrentChat();
+    const chat = getCurrentChat();
 
-        if (!chat) {
-            console.error("No active conversation found.");
-            return;
-        }
+    if (!chat) {
+        console.error("No active conversation found.");
+        return;
+    }
 
-        isSending = true;
+    isSending = true;
 
-        const sendButton = form.querySelector(
-            'button[type="submit"]'
+    const sendButton = form.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (sendButton) sendButton.disabled = true;
+
+    input.disabled = true;
+
+    // Save attached images
+    const attachedImages = selectedImages.map(function (image) {
+        return {
+            name: image.name,
+            type: image.type,
+            dataURL: image.dataURL
+        };
+    });
+
+    // Save user's message
+    const userMessage = {
+        role: "user",
+        text: userText,
+        images: attachedImages,
+        timestamp: Date.now()
+    };
+
+    chat.messages.push(userMessage);
+
+    if (chat.messages.length === 1) {
+        chat.title = getChatTitle(
+            userText || attachedImages[0]?.name || "Image Chat"
         );
+    }
 
-        if (sendButton) {
-            sendButton.disabled = true;
-        }
+    chat.updatedAt = Date.now();
 
-        input.disabled = true;
+    input.value = "";
+    selectedImages = [];
 
-        const attachedImages = selectedImages.map(function (image) {
-            return {
-                name: image.name,
-                type: image.type,
-                dataURL: image.dataURL
-            };
+    renderImagePreviews();
+    setAttachmentStatus("", false);
+
+    saveConversations();
+    renderChatHistory();
+    renderCurrentChat();
+
+    // Loading indicator
+    const loadingMessage = document.createElement("div");
+
+    loadingMessage.className = "message bot-message";
+    loadingMessage.textContent = "AI Astra is thinking...";
+    loadingMessage.setAttribute("aria-live", "polite");
+
+    messages.appendChild(loadingMessage);
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+
+        // =====================================
+        // PREPARE CONVERSATION HISTORY
+        // =====================================
+
+        const previousMessages = chat.messages.slice(0, -1);
+
+        const history = previousMessages
+            .slice(-20)
+            .filter(function (item) {
+                return (
+                    item &&
+                    typeof item.text === "string" &&
+                    item.text.trim()
+                );
+            })
+            .map(function (item) {
+                return {
+                    role:
+                        item.role === "assistant"
+                            ? "model"
+                            : "user",
+                    text: item.text
+                };
+            });
+
+        // =====================================
+        // PREPARE CURRENT IMAGES
+        // =====================================
+
+        const latestMessage =
+            chat.messages[chat.messages.length - 1];
+
+        const images = [];
+
+        const latestImages = Array.isArray(latestMessage.images)
+            ? latestMessage.images
+            : [];
+
+        latestImages.forEach(function (image) {
+
+            if (!image || !image.dataURL) return;
+
+            const commaPosition = image.dataURL.indexOf(",");
+
+            if (commaPosition === -1) return;
+
+            images.push({
+                mimeType: image.type,
+                data: image.dataURL.substring(commaPosition + 1)
+            });
         });
 
-        const userMessage = {
-            role: "user",
-            text: userText,
-            images: attachedImages,
-            timestamp: Date.now()
-        };
+        // =====================================
+        // DATE AND TIME
+        // =====================================
 
-        chat.messages.push(userMessage);
+        const currentDateTime = new Date().toLocaleString(
+            "en-IN",
+            {
+                dateStyle: "full",
+                timeStyle: "long"
+            }
+        );
 
-        if (chat.messages.length === 1) {
-            chat.title = getChatTitle(
-                userText || attachedImages[0]?.name || "Image Chat"
+        // =====================================
+        // WEATHER INFORMATION
+        // =====================================
+
+        const asksWeather =
+            /\b(weather|temperature|rain|forecast|wind|humidity)\b/i
+                .test(latestMessage.text || "");
+
+        let weather = null;
+
+        if (asksWeather) {
+            try {
+                setAttachmentStatus(
+                    "Checking current weather...",
+                    false
+                );
+
+                weather = await getCurrentWeather();
+
+            } catch (error) {
+                console.warn("Weather lookup failed:", error);
+
+                weather = {
+                    error: "Weather information is unavailable."
+                };
+            }
+        }
+
+        // =====================================
+        // SEND REQUEST TO CLOUDFLARE WORKER
+        // =====================================
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message:
+                    latestMessage.text ||
+                    "Please describe the attached image.",
+
+                currentDateTime: currentDateTime,
+
+                weather: weather,
+
+                history: history,
+
+                images: images
+            })
+        });
+
+        // =====================================
+        // CHECK API RESPONSE
+        // =====================================
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error ||
+                "AI Astra could not process your request."
             );
         }
 
+        // =====================================
+        // GET AI RESPONSE
+        // =====================================
+
+        let botText = data.reply || "";
+
+        if (!botText.trim()) {
+            throw new Error(
+                "AI Astra returned an empty response."
+            );
+        }
+
+        // =====================================
+        // SHOW GOOGLE SEARCH SOURCES
+        // =====================================
+
+        if (
+            Array.isArray(data.sources) &&
+            data.sources.length > 0
+        ) {
+            botText += "\n\n**Sources:**\n";
+
+            data.sources.forEach(function (source) {
+
+                if (!source.url) return;
+
+                botText +=
+                    "- " +
+                    (source.title || "Website") +
+                    " — " +
+                    source.url +
+                    "\n";
+            });
+        }
+
+        // =====================================
+        // SAVE AI RESPONSE
+        // =====================================
+
+        loadingMessage.remove();
+
+        chat.messages.push({
+            role: "assistant",
+            text: botText,
+            images: [],
+            timestamp: Date.now()
+        });
+
         chat.updatedAt = Date.now();
-
-        input.value = "";
-        selectedImages = [];
-
-        renderImagePreviews();
-        setAttachmentStatus("", false);
 
         saveConversations();
         renderChatHistory();
         renderCurrentChat();
 
-        const loadingMessage = document.createElement("div");
+        setAttachmentStatus("", false);
 
-        loadingMessage.className = "message bot-message";
-        loadingMessage.textContent = "AI is thinking…";
-        loadingMessage.setAttribute("aria-live", "polite");
+    } catch (error) {
 
-        messages.appendChild(loadingMessage);
+        console.error("AI Astra API error:", error);
+
+        loadingMessage.remove();
+
+        const errorMessage = document.createElement("div");
+
+        errorMessage.className = "message bot-message";
+
+        errorMessage.textContent =
+            "AI Astra could not complete your request. " +
+            (error.message || "Please try again.");
+
+        messages.appendChild(errorMessage);
+
         messages.scrollTop = messages.scrollHeight;
 
-        try {
-            const latestMessage =
-                chat.messages[chat.messages.length - 1];
+        setAttachmentStatus(
+            "Request failed: " + error.message,
+            true
+        );
 
-            const content = [];
+    } finally {
 
-            if (latestMessage.text) {
-                content.push({
-                    type: "text",
-                    text: latestMessage.text
-                });
-            }
+        isSending = false;
 
-            const latestImages = Array.isArray(latestMessage.images)
-                ? latestMessage.images
-                : [];
-
-            latestImages.forEach(function (image) {
-                if (!image || !image.dataURL) return;
-
-                content.push({
-                    type: "image_url",
-                    image_url: {
-                        url: image.dataURL
-                    }
-                });
-            });
-
-            const apiMessages = [{
-                role: latestMessage.role,
-                content: content
-            }];
-
-            // Check whether the user is asking about weather.
-            const asksWeather =
-                /\b(weather|temperature|rain|forecast|wind|humidity)\b/i
-                    .test(latestMessage.text || "");
-
-            let weather = null;
-
-            if (asksWeather) {
-                try {
-                    weather = await getCurrentWeather();
-                } catch (error) {
-                    console.warn("Weather lookup failed:", error);
-                    weather = {
-                        error: "Weather unavailable. Location permission may be denied."
-                    };
-                }
-            }
-
-            const response = await fetch(API_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    message: latestMessage.text || "Please describe the attached image.",
-                    currentDateTime: getDeviceDateTime(),
-                    weather: weather
-                })
-            });
-
-            if (!response.ok) {
-                let errorMessage =
-                    "The AI service could not process your request.";
-
-                try {
-                    const errorData = await response.json();
-
-                    if (errorData.error) {
-                        errorMessage =
-                            typeof errorData.error === "string"
-                                ? errorData.error
-                                : errorData.error.message ||
-                                  errorMessage;
-                    }
-                } catch (error) {
-                    // Use the default error message.
-                }
-
-                throw new Error(
-                    "HTTP " + response.status + ": " + errorMessage
-                );
-            }
-
-            const data = await response.json();
-
-            let botText = "";
-
-            if (
-                data.choices &&
-                data.choices[0] &&
-                data.choices[0].message
-            ) {
-                const responseContent =
-                    data.choices[0].message.content;
-
-                if (typeof responseContent === "string") {
-                    botText = responseContent;
-
-                } else if (Array.isArray(responseContent)) {
-                    botText = responseContent
-                        .filter(function (item) {
-                            return item.type === "text" && item.text;
-                        })
-                        .map(function (item) {
-                            return item.text;
-                        })
-                        .join("\n");
-                }
-            }
-                        } else if (typeof data.response === "string") {
-                botText = data.response;
-
-            } else if (typeof data.reply === "string") {
-                botText = data.reply;
-            }
-
-            if (!botText.trim()) {
-                throw new Error(
-                    "The AI returned an empty response. Please try again."
-                );
-            }
-
-            loadingMessage.remove();
-
-            chat.messages.push({
-                role: "assistant",
-                text: botText,
-                images: [],
-                timestamp: Date.now()
-            });
-
-            chat.updatedAt = Date.now();
-
-            saveConversations();
-            renderChatHistory();
-            renderCurrentChat();
-
-        } catch (error) {
-            console.error("Chatbot API error:", error);
-
-            loadingMessage.remove();
-
-            const errorMessage = document.createElement("div");
-
-            errorMessage.className = "message bot-message";
-
-            errorMessage.textContent =
-                "Sorry, I couldn't get a response. " +
-                "Please check your internet connection and try again.";
-
-            messages.appendChild(errorMessage);
-            messages.scrollTop = messages.scrollHeight;
-
-            setAttachmentStatus(
-                "Message failed: " + error.message,
-                true
-            );
-
-        } finally {
-            isSending = false;
-
-            if (sendButton) {
-                sendButton.disabled = false;
-            }
-
-            input.disabled = false;
-            input.focus();
+        if (sendButton) {
+            sendButton.disabled = false;
         }
-    });
 
+        input.disabled = false;
+        input.focus();
+    }
+});
 
     // =========================================
     // ENTER SENDS; SHIFT + ENTER ADDS A NEW LINE
