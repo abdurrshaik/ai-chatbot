@@ -84,7 +84,7 @@ function getDeviceDateTime() {
 
         if (authEmail) authEmail.focus();
     }
-    
+
     function openProfile() {
     if (!profileModal) return;
 
@@ -475,7 +475,6 @@ onAuthStateChanged(auth, function (user) {
         closeProfile();
     }
 });
-
 
     // =========================================
     // CHATBOT ELEMENTS
@@ -998,7 +997,7 @@ updateKeyboardPosition();
     function createChatId() {
         if (
             window.crypto &&
-            typeof window.crypto.randomUUID === "function"
+                        typeof window.crypto.randomUUID === "function"
         ) {
             return window.crypto.randomUUID();
         }
@@ -1420,36 +1419,35 @@ updateKeyboardPosition();
                 content: content
             }];
 
+            // Check whether the user is asking about weather.
+            const asksWeather =
+                /\b(weather|temperature|rain|forecast|wind|humidity)\b/i
+                    .test(latestMessage.text || "");
+
+            let weather = null;
+
+            if (asksWeather) {
+                try {
+                    weather = await getCurrentWeather();
+                } catch (error) {
+                    console.warn("Weather lookup failed:", error);
+                    weather = {
+                        error: "Weather unavailable. Location permission may be denied."
+                    };
+                }
+            }
+
             const response = await fetch(API_URL, {
-                // Check whether the user is asking about weather
-const asksWeather =
-    /\b(weather|temperature|rain|forecast|wind|humidity)\b/i
-        .test(latestMessage.text || "");
-
-let weather = null;
-
-if (asksWeather) {
-    try {
-        weather = await getCurrentWeather();
-    } catch (error) {
-        console.warn("Weather lookup failed:", error);
-        weather = {
-            error: "Weather unavailable. Location permission may be denied."
-        };
-    }
-}
-
-const response = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-        message: latestMessage.text || "Please describe the attached image.",
-        currentDateTime: getDeviceDateTime(),
-        weather: weather
-    })
-});
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: latestMessage.text || "Please describe the attached image.",
+                    currentDateTime: getDeviceDateTime(),
+                    weather: weather
+                })
+            });
 
             if (!response.ok) {
                 let errorMessage =
@@ -1499,8 +1497,8 @@ const response = await fetch(API_URL, {
                         })
                         .join("\n");
                 }
-
-            } else if (typeof data.response === "string") {
+            }
+                        } else if (typeof data.response === "string") {
                 botText = data.response;
 
             } else if (typeof data.reply === "string") {
@@ -1940,11 +1938,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({
-    message: latestMessage.text || "Please describe the attached image.",
-    currentDateTime: getDeviceDateTime(),
-    weather: weather
-})
+                    body: JSON.stringify({})
                 }
             );
 
@@ -2003,7 +1997,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         }
                     }
                 }));
-            };
+                            };
 
             socket.onmessage = handleGeminiMessage;
 
@@ -2080,10 +2074,6 @@ document.addEventListener("DOMContentLoaded", function () {
 // ANDROID KEYBOARD INPUT POSITION
 // =====================================
 
-// =====================================
-// ANDROID KEYBOARD INPUT POSITION
-// =====================================
-
 (function () {
     const viewport = window.visualViewport;
     const inputArea = document.querySelector(".input-area");
@@ -2121,3 +2111,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
     updateLayout();
 })();
+            
