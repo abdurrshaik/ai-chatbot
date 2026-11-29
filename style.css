@@ -1716,3 +1716,30 @@ body {
 #attachBtn svg {
     background: transparent !important;
 }
+
+/* =================================
+   AI ASTRA - COMPACT IMAGE PREVIEWS
+================================= */
+
+/* Images displayed in chat messages */
+#messages img {
+    max-width: 220px !important;
+    max-height: 220px !important;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+}
+
+/* Images in attachment previews */
+.image-preview img,
+.attachment-preview img,
+.preview-image {
+    width: 90px !important;
+    height: 90px !important;
+    max-width: 90px !important;
+    max-height: 90px !important;
+    object-fit: cover;
+    border-radius: 10px;
+}
