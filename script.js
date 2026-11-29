@@ -786,8 +786,8 @@ onAuthStateChanged(auth, function (user) {
             img.style.setProperty("display", "block", "important");
             img.style.setProperty("width", "auto", "important");
             img.style.setProperty("height", "auto", "important");
-            img.style.setProperty("max-width", "320px", "important");
-            img.style.setProperty("max-height", "300px", "important");
+            img.style.setProperty("max-width", "110px", "important");
+            img.style.setProperty("max-height", "110px", "important");
             img.style.setProperty("object-fit", "contain");
 
             const removeButton = document.createElement("button");
@@ -1145,8 +1145,8 @@ updateKeyboardPosition();
                 img.style.setProperty("display", "block", "important");
                 img.style.setProperty("width", "auto", "important");
                 img.style.setProperty("height", "auto", "important");
-                img.style.setProperty("max-width", "320px", "important");
-                img.style.setProperty("max-height", "300px", "important");
+                img.style.setProperty("max-width", "220px", "important");
+                img.style.setProperty("max-height", "220px", "important");
                 img.style.setProperty("object-fit", "contain");
 
                 imageContainer.appendChild(img);
