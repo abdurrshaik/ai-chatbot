@@ -11,10 +11,102 @@ document.addEventListener("DOMContentLoaded", function () {
 function getDeviceDateTime() {
     return new Date().toLocaleString();
 }
-    async function getCurrentWeather() {
+    // =====================================
+// AI ASTRA WEATHER AND LOCATION
+// =====================================
+
+async function getCurrentWeather() {
+
+    // Request location permission when needed.
     if (!navigator.geolocation) {
-        throw new Error("Location is not supported.");
+        throw new Error("Location is not supported by this browser.");
     }
+
+    const position = await new Promise(function (resolve, reject) {
+
+        navigator.geolocation.getCurrentPosition(
+            resolve,
+            function (error) {
+                reject(new Error(
+                    error.code === 1
+                        ? "Location permission was denied. Please allow location access."
+                        : "Could not access your location. Please try again."
+                ));
+            },
+            {
+                enableHighAccuracy: false,
+                timeout: 15000,
+                maximumAge: 300000
+            }
+        );
+
+    });
+
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+
+    // Get real weather information.
+    const weatherURL =
+        "https://api.open-meteo.com/v1/forecast" +
+        "?latitude=" + latitude +
+        "&longitude=" + longitude +
+        "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+        "&forecast_days=2" +
+        "&timezone=auto";
+
+    const weatherResponse = await fetch(weatherURL);
+
+    if (!weatherResponse.ok) {
+        throw new Error("Weather service is unavailable.");
+    }
+
+    const weatherData = await weatherResponse.json();
+
+    if (!weatherData.current || !weatherData.daily) {
+        throw new Error("Weather information is unavailable.");
+    }
+
+    // Identify the actual place name.
+    const locationURL =
+        "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+        "?latitude=" + latitude +
+        "&longitude=" + longitude +
+        "&localityLanguage=en";
+
+    const locationResponse = await fetch(locationURL);
+
+    if (!locationResponse.ok) {
+        throw new Error("Could not identify your location.");
+    }
+
+    const locationData = await locationResponse.json();
+
+    const placeName =
+        locationData.city ||
+        locationData.locality ||
+        locationData.principalSubdivision ||
+        "Unknown location";
+
+    return {
+
+        location: {
+            latitude: latitude,
+            longitude: longitude,
+            place: placeName,
+            district: locationData.locality || "",
+            state: locationData.principalSubdivision || "",
+            country: locationData.countryName || ""
+        },
+
+        current: weatherData.current,
+
+        forecast: weatherData.daily,
+
+        timezone: weatherData.timezone
+
+    };
+}
 
     const position = await new Promise(function (resolve, reject) {
         navigator.geolocation.getCurrentPosition(resolve, reject);
