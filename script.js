@@ -784,12 +784,12 @@ onAuthStateChanged(auth, function (user) {
             img.loading = "lazy";
 
             img.style.setProperty("display", "block", "important");
-            img.style.setProperty("width", "240px", "important");
-            img.style.setProperty("height", "240px", "important");
-            img.style.setProperty("max-width", "65vw", "important");
-            img.style.setProperty("max-height", "240px", "important");
+            img.style.setProperty("width", "80px", "important");
+            img.style.setProperty("height", "80px", "important");
+            img.style.setProperty("max-width", "80px", "important");
+            img.style.setProperty("max-height", "80px", "important");
             img.style.setProperty("object-fit", "cover", "important");
-            img.style.setProperty("border-radius", "16px", "important");
+            img.style.setProperty("border-radius", "8px", "important");
 
             const removeButton = document.createElement("button");
 
