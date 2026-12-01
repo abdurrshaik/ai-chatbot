@@ -1755,7 +1755,6 @@ if (asksWeather) {
 
 // =====================================
 // GEMINI LIVE VOICE CHAT
-// Replace the previous voice-chat block
 // =====================================
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -2010,11 +2009,16 @@ document.addEventListener("DOMContentLoaded", function () {
         setButtons(false);
     }
 
-    function handleGeminiMessage(event) {
+    async function handleGeminiMessage(event) {
         let data;
 
         try {
-            data = JSON.parse(event.data);
+            const rawText =
+                event.data instanceof Blob
+                    ? await event.data.text()
+                    : event.data;
+
+            data = JSON.parse(rawText);
         } catch (error) {
             console.warn("Could not read Gemini voice message.", error);
             return;
@@ -2149,7 +2153,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         }
                     }
                 }));
-                            };
+            };
 
             socket.onmessage = handleGeminiMessage;
 
@@ -2221,46 +2225,3 @@ document.addEventListener("DOMContentLoaded", function () {
 
     setButtons(false);
 });
-
-// =====================================
-// ANDROID KEYBOARD INPUT POSITION
-// =====================================
-
-(function () {
-    const viewport = window.visualViewport;
-    const inputArea = document.querySelector(".input-area");
-
-    if (!viewport || !inputArea) return;
-
-    function updateLayout() {
-        const keyboardHeight = Math.max(
-            0,
-            window.innerHeight - viewport.height - viewport.offsetTop
-        );
-
-        document.documentElement.style.setProperty(
-            "--keyboard-offset",
-            keyboardHeight + "px"
-        );
-
-        // Measure the complete input area, including disclaimer.
-        const inputHeight = inputArea.getBoundingClientRect().height;
-
-        document.documentElement.style.setProperty(
-            "--input-area-height",
-            inputHeight + "px"
-        );
-    }
-
-    viewport.addEventListener("resize", updateLayout);
-    viewport.addEventListener("scroll", updateLayout);
-    window.addEventListener("resize", updateLayout);
-
-    if ("ResizeObserver" in window) {
-        const observer = new ResizeObserver(updateLayout);
-        observer.observe(inputArea);
-    }
-
-    updateLayout();
-})();
-            
