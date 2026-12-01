@@ -1806,3 +1806,5 @@ onAuthStateChanged(auth, (user) => {
     renderGuestHistorySidebar();
   }
 });
+
+
