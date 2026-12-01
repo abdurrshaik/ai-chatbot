@@ -8,98 +8,107 @@ import {
 
 document.addEventListener("DOMContentLoaded", function () {
     // Current date and time from the user's device
-    function getDeviceDateTime() {
-        return new Date().toLocaleString();
+function getDeviceDateTime() {
+    return new Date().toLocaleString();
+}
+    // =====================================
+// AI ASTRA WEATHER AND LOCATION
+// =====================================
+
+async function getCurrentWeather() {
+
+    // Request location permission when needed.
+    if (!navigator.geolocation) {
+        throw new Error("Location is not supported by this browser.");
     }
 
-    // =====================================
-    // AI ASTRA WEATHER AND LOCATION
-    // =====================================
+    const position = await new Promise(function (resolve, reject) {
 
-    async function getCurrentWeather() {
-        if (!navigator.geolocation) {
-            throw new Error("Location is not supported by this browser.");
-        }
-
-        const position = await new Promise(function (resolve, reject) {
-            navigator.geolocation.getCurrentPosition(
-                resolve,
-                function (error) {
-                    reject(
-                        new Error(
-                            error.code === 1
-                                ? "Location permission was denied. Please allow location access."
-                                : "Could not access your location. Please try again."
-                        )
-                    );
-                },
-                {
-                    enableHighAccuracy: false,
-                    timeout: 15000,
-                    maximumAge: 300000
-                }
-            );
-        });
-
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
-
-        const weatherURL =
-            "https://api.open-meteo.com/v1/forecast" +
-            "?latitude=" + latitude +
-            "&longitude=" + longitude +
-            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
-            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-            "&forecast_days=2" +
-            "&timezone=auto";
-
-        const weatherResponse = await fetch(weatherURL);
-
-        if (!weatherResponse.ok) {
-            throw new Error("Weather service is unavailable.");
-        }
-
-        const weatherData = await weatherResponse.json();
-
-        if (!weatherData.current || !weatherData.daily) {
-            throw new Error("Weather information is unavailable.");
-        }
-
-        const locationURL =
-            "https://api.bigdatacloud.net/data/reverse-geocode-client" +
-            "?latitude=" + latitude +
-            "&longitude=" + longitude +
-            "&localityLanguage=en";
-
-        const locationResponse = await fetch(locationURL);
-
-        if (!locationResponse.ok) {
-            throw new Error("Could not identify your location.");
-        }
-
-        const locationData = await locationResponse.json();
-
-        const placeName =
-            locationData.city ||
-            locationData.locality ||
-            locationData.principalSubdivision ||
-            "Unknown location";
-
-        return {
-            location: {
-                latitude: latitude,
-                longitude: longitude,
-                place: placeName,
-                district: locationData.locality || "",
-                state: locationData.principalSubdivision || "",
-                country: locationData.countryName || ""
+        navigator.geolocation.getCurrentPosition(
+            resolve,
+            function (error) {
+                reject(new Error(
+                    error.code === 1
+                        ? "Location permission was denied. Please allow location access."
+                        : "Could not access your location. Please try again."
+                ));
             },
-            current: weatherData.current,
-            forecast: weatherData.daily,
-            timezone: weatherData.timezone
-        };
+            {
+                enableHighAccuracy: false,
+                timeout: 15000,
+                maximumAge: 300000
+            }
+        );
+
+    });
+
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+
+    // Get real weather information.
+    const weatherURL =
+        "https://api.open-meteo.com/v1/forecast" +
+        "?latitude=" + latitude +
+        "&longitude=" + longitude +
+        "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+        "&forecast_days=2" +
+        "&timezone=auto";
+
+    const weatherResponse = await fetch(weatherURL);
+
+    if (!weatherResponse.ok) {
+        throw new Error("Weather service is unavailable.");
     }
 
+    const weatherData = await weatherResponse.json();
+
+    if (!weatherData.current || !weatherData.daily) {
+        throw new Error("Weather information is unavailable.");
+    }
+
+    // Identify the actual place name.
+    const locationURL =
+        "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+        "?latitude=" + latitude +
+        "&longitude=" + longitude +
+        "&localityLanguage=en";
+
+    const locationResponse = await fetch(locationURL);
+
+    if (!locationResponse.ok) {
+        throw new Error("Could not identify your location.");
+    }
+
+    const locationData = await locationResponse.json();
+
+    const placeName =
+        locationData.city ||
+        locationData.locality ||
+        locationData.principalSubdivision ||
+        "Unknown location";
+
+    return {
+
+        location: {
+            latitude: latitude,
+            longitude: longitude,
+            place: placeName,
+            district: locationData.locality || "",
+            state: locationData.principalSubdivision || "",
+            country: locationData.countryName || ""
+        },
+
+        current: weatherData.current,
+
+        forecast: weatherData.daily,
+
+        timezone: weatherData.timezone
+
+    };
+}
+
+    
     // =========================================
     // FIREBASE AUTHENTICATION ELEMENTS
     // =========================================
@@ -124,7 +133,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const headerProfileAvatar = document.querySelector("#headerProfileBtn .profile-avatar");
     const sidebarProfileAvatar = document.querySelector("#sidebarProfileBtn .profile-avatar");
     const authStatus = document.getElementById("authStatus");
-
     // Profile screen elements
     const profileModal = document.getElementById("profileModal");
     const profileCloseBtn = document.getElementById("profileCloseBtn");
@@ -148,40 +156,40 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function openProfile() {
-        if (!profileModal) return;
+    if (!profileModal) return;
 
-        if (profileStatus) {
-            profileStatus.textContent = "";
-        }
-
-        profileModal.hidden = false;
+    if (profileStatus) {
+        profileStatus.textContent = "";
     }
 
-    function closeProfile() {
-        if (profileModal) {
-            profileModal.hidden = true;
-        }
-    }
+    profileModal.hidden = false;
+}
 
-    if (profileCloseBtn) {
-        profileCloseBtn.addEventListener("click", closeProfile);
-    }
-
+function closeProfile() {
     if (profileModal) {
-        profileModal.addEventListener("click", function (event) {
-            if (event.target === profileModal) {
-                closeProfile();
-            }
-        });
+        profileModal.hidden = true;
     }
+}
 
-    if (headerProfileBtn) {
-        headerProfileBtn.addEventListener("click", openProfile);
-    }
+if (profileCloseBtn) {
+    profileCloseBtn.addEventListener("click", closeProfile);
+}
 
-    if (sidebarProfileBtn) {
-        sidebarProfileBtn.addEventListener("click", openProfile);
-    }
+if (profileModal) {
+    profileModal.addEventListener("click", function (event) {
+        if (event.target === profileModal) {
+            closeProfile();
+        }
+    });
+}
+
+if (headerProfileBtn) {
+    headerProfileBtn.addEventListener("click", openProfile);
+}
+
+if (sidebarProfileBtn) {
+    sidebarProfileBtn.addEventListener("click", openProfile);
+}
 
     if (openSignInBtn) {
         openSignInBtn.addEventListener("click", function () {
@@ -223,24 +231,31 @@ document.addEventListener("DOMContentLoaded", function () {
         const messages = {
             "auth/invalid-email":
                 "Please enter a valid email address.",
+
             "auth/email-already-in-use":
                 "This email already has an account. Please log in.",
+
             "auth/weak-password":
                 "Choose a stronger password with at least 6 characters.",
+
             "auth/invalid-credential":
                 "Email or password is incorrect.",
+
             "auth/too-many-requests":
                 "Too many attempts. Please try again later.",
+
             "auth/network-request-failed":
                 "Network error. Check your internet connection.",
+
             "auth/operation-not-allowed":
                 "Email/password sign-in is not enabled in Firebase."
         };
 
-        return messages[code] || "Something went wrong. Please try again.";
+        return messages[code] ||
+            "Something went wrong. Please try again.";
     }
 
-    // Create a new Firebase account
+    // Create a new Firebase account.
     if (signUpBtn) {
         signUpBtn.addEventListener("click", async function () {
             const email = authEmail ? authEmail.value.trim() : "";
@@ -248,7 +263,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!email || !password) {
                 if (authStatus) {
-                    authStatus.textContent = "Please enter your email and password.";
+                    authStatus.textContent =
+                        "Please enter your email and password.";
                 }
                 return;
             }
@@ -268,26 +284,34 @@ document.addEventListener("DOMContentLoaded", function () {
                     authStatus.textContent = "Creating your account...";
                 }
 
-                await createUserWithEmailAndPassword(auth, email, password);
+                await createUserWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
 
                 if (authStatus) {
-                    authStatus.textContent = "Account created successfully!";
+                    authStatus.textContent =
+                        "Account created successfully!";
                 }
 
                 if (authPassword) authPassword.value = "";
+
             } catch (error) {
                 console.error("Firebase sign-up error:", error);
 
                 if (authStatus) {
-                    authStatus.textContent = getAuthErrorMessage(error.code);
+                    authStatus.textContent =
+                        getAuthErrorMessage(error.code);
                 }
+
             } finally {
                 signUpBtn.disabled = false;
             }
         });
     }
 
-    // Log in when the popup form is submitted
+    // Log in when the popup form is submitted.
     if (authForm) {
         authForm.addEventListener("submit", async function (event) {
             event.preventDefault();
@@ -297,7 +321,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!email || !password) {
                 if (authStatus) {
-                    authStatus.textContent = "Please enter your email and password.";
+                    authStatus.textContent =
+                        "Please enter your email and password.";
                 }
                 return;
             }
@@ -311,26 +336,33 @@ document.addEventListener("DOMContentLoaded", function () {
                     authStatus.textContent = "Logging in...";
                 }
 
-                await signInWithEmailAndPassword(auth, email, password);
+                await signInWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
 
                 if (authStatus) {
                     authStatus.textContent = "Logged in successfully!";
                 }
 
                 if (authPassword) authPassword.value = "";
+
             } catch (error) {
                 console.error("Firebase login error:", error);
 
                 if (authStatus) {
-                    authStatus.textContent = getAuthErrorMessage(error.code);
+                    authStatus.textContent =
+                        getAuthErrorMessage(error.code);
                 }
+
             } finally {
                 if (loginButton) loginButton.disabled = false;
             }
         });
     }
 
-    // Log out
+    // Log out.
     if (logoutBtn) {
         logoutBtn.addEventListener("click", async function () {
             try {
@@ -339,135 +371,180 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (authStatus) {
                     authStatus.textContent = "You have logged out.";
                 }
+
             } catch (error) {
                 console.error("Firebase logout error:", error);
 
                 if (authStatus) {
-                    authStatus.textContent = "Could not log out. Please try again.";
-                }
-            }
-        });
-    }
-
-    // Log out from the profile screen
-    if (profileLogoutBtn) {
-        profileLogoutBtn.addEventListener("click", async function () {
-            if (profileStatus) {
-                profileStatus.textContent = "Logging out...";
-            }
-
-            try {
-                await signOut(auth);
-                closeProfile();
-
-                if (authStatus) {
-                    authStatus.textContent = "You have logged out.";
-                }
-            } catch (error) {
-                console.error("Profile logout error:", error);
-
-                if (profileStatus) {
-                    profileStatus.textContent =
+                    authStatus.textContent =
                         "Could not log out. Please try again.";
                 }
             }
         });
     }
+        // Log out from the profile screen.
+if (profileLogoutBtn) {
+    profileLogoutBtn.addEventListener("click", async function () {
+        if (profileStatus) {
+            profileStatus.textContent = "Logging out...";
+        }
 
-    // Settings button
-    if (openSettingsBtn) {
-        openSettingsBtn.addEventListener("click", function () {
+        try {
+            await signOut(auth);
+            closeProfile();
+
+            if (authStatus) {
+                authStatus.textContent = "You have logged out.";
+            }
+        } catch (error) {
+            console.error("Profile logout error:", error);
+
             if (profileStatus) {
                 profileStatus.textContent =
-                    "Settings screen will be added in the next step.";
+                    "Could not log out. Please try again.";
             }
-        });
-    }
+        }
+    });
+}
+// Log out from the profile screen.
+if (profileLogoutBtn) {
+    profileLogoutBtn.addEventListener("click", async function () {
+        if (profileStatus) {
+            profileStatus.textContent = "Logging out...";
+        }
 
-    // Update account and profile UI when Firebase auth changes
-    onAuthStateChanged(auth, function (user) {
-        if (user) {
-            if (headerProfileBtn) headerProfileBtn.hidden = false;
-            if (sidebarProfileBtn) sidebarProfileBtn.hidden = false;
-            if (openSignInBtn) openSignInBtn.hidden = true;
-            if (openLoginBtn) openLoginBtn.hidden = true;
+        try {
+            await signOut(auth);
+            closeProfile();
 
-            if (loggedOutView) loggedOutView.hidden = true;
-            if (loggedInView) loggedInView.hidden = false;
-
-            if (userEmail) {
-                userEmail.textContent = user.email || "Signed in";
+            if (authStatus) {
+                authStatus.textContent = "You have logged out.";
             }
+        } catch (error) {
+            console.error("Profile logout error:", error);
 
-            if (authTitle) authTitle.textContent = "Your Account";
-
-            if (authDescription) {
-                authDescription.textContent = "You are signed in to AI Astra.";
+            if (profileStatus) {
+                profileStatus.textContent =
+                    "Could not log out. Please try again.";
             }
+        }
+    });
+}
 
-            const email = user.email || "";
-            const name =
-                user.displayName ||
-                (email ? email.split("@")[0] : "AI Astra User");
+// Settings button
+if (openSettingsBtn) {
+    openSettingsBtn.addEventListener("click", function () {
+        if (profileStatus) {
+            profileStatus.textContent =
+                "Settings screen will be added in the next step.";
+        }
+    });
+}
 
-            if (profileName) profileName.textContent = name;
-            if (profileEmail) profileEmail.textContent = email;
+    // Update the popup when Firebase authentication changes.
+    // Update account and profile UI when Firebase auth changes.
+onAuthStateChanged(auth, function (user) {
+    if (user) {
+        // Show profile buttons; hide Sign In and Log In.
+        if (headerProfileBtn) headerProfileBtn.hidden = false;
+        if (sidebarProfileBtn) sidebarProfileBtn.hidden = false;
+        if (openSignInBtn) openSignInBtn.hidden = true;
+        if (openLoginBtn) openLoginBtn.hidden = true;
 
-            const initial = name.trim().charAt(0).toUpperCase() || "👤";
+        // Update the login popup.
+        if (loggedOutView) loggedOutView.hidden = true;
+        if (loggedInView) loggedInView.hidden = false;
 
-            [headerProfileAvatar, sidebarProfileAvatar].forEach(function (avatar) {
+        if (userEmail) {
+            userEmail.textContent = user.email || "Signed in";
+        }
+
+        if (authTitle) authTitle.textContent = "Your Account";
+
+        if (authDescription) {
+            authDescription.textContent =
+                "You are signed in to AI Astra.";
+        }
+
+        // Fill in the profile name and email.
+        const email = user.email || "";
+        const name =
+            user.displayName ||
+            (email ? email.split("@")[0] : "AI Astra User");
+
+        if (profileName) {
+            profileName.textContent = name;
+        }
+
+        if (profileEmail) {
+            profileEmail.textContent = email;
+        }
+
+        // Show the user's photo, or their first initial.
+        const initial = name.trim().charAt(0).toUpperCase() || "👤";
+
+        [headerProfileAvatar, sidebarProfileAvatar].forEach(
+            function (avatar) {
                 if (!avatar) return;
 
                 if (user.photoURL) {
                     avatar.textContent = "";
-                    avatar.style.backgroundImage = `url("${user.photoURL}")`;
+                    avatar.style.backgroundImage =
+                        `url("${user.photoURL}")`;
                     avatar.style.backgroundSize = "cover";
                     avatar.style.backgroundPosition = "center";
                 } else {
                     avatar.style.backgroundImage = "none";
                     avatar.textContent = initial;
                 }
-            });
-
-            if (profileAvatar) {
-                if (user.photoURL) {
-                    profileAvatar.textContent = "";
-                    profileAvatar.style.backgroundImage = `url("${user.photoURL}")`;
-                    profileAvatar.style.backgroundSize = "cover";
-                    profileAvatar.style.backgroundPosition = "center";
-                } else {
-                    profileAvatar.style.backgroundImage = "none";
-                    profileAvatar.textContent = initial;
-                }
             }
-        } else {
-            if (headerProfileBtn) headerProfileBtn.hidden = true;
-            if (sidebarProfileBtn) sidebarProfileBtn.hidden = true;
-            if (openSignInBtn) openSignInBtn.hidden = false;
-            if (openLoginBtn) openLoginBtn.hidden = false;
+        );
 
-            if (loggedOutView) loggedOutView.hidden = false;
-            if (loggedInView) loggedInView.hidden = true;
-            if (userEmail) userEmail.textContent = "";
-
-            if (profileName) profileName.textContent = "Your Profile";
-            if (profileEmail) profileEmail.textContent = "";
-
-            if (profileAvatar) {
+        if (profileAvatar) {
+            if (user.photoURL) {
+                profileAvatar.textContent = "";
+                profileAvatar.style.backgroundImage =
+                    `url("${user.photoURL}")`;
+                profileAvatar.style.backgroundSize = "cover";
+                profileAvatar.style.backgroundPosition = "center";
+            } else {
                 profileAvatar.style.backgroundImage = "none";
-                profileAvatar.textContent = "👤";
+                profileAvatar.textContent = initial;
             }
+        }
 
-            [headerProfileAvatar, sidebarProfileAvatar].forEach(function (avatar) {
+    } else {
+        // Hide profile buttons; show Sign In and Log In.
+        if (headerProfileBtn) headerProfileBtn.hidden = true;
+        if (sidebarProfileBtn) sidebarProfileBtn.hidden = true;
+        if (openSignInBtn) openSignInBtn.hidden = false;
+        if (openLoginBtn) openLoginBtn.hidden = false;
+
+        // Reset the login popup.
+        if (loggedOutView) loggedOutView.hidden = false;
+        if (loggedInView) loggedInView.hidden = true;
+        if (userEmail) userEmail.textContent = "";
+
+        // Clear profile information.
+        if (profileName) profileName.textContent = "Your Profile";
+        if (profileEmail) profileEmail.textContent = "";
+        if (profileAvatar) {
+            profileAvatar.style.backgroundImage = "none";
+            profileAvatar.textContent = "👤";
+        }
+
+        [headerProfileAvatar, sidebarProfileAvatar].forEach(
+            function (avatar) {
                 if (!avatar) return;
 
                 avatar.style.backgroundImage = "none";
                 avatar.textContent = "👤";
-            });
+            }
+        );
 
-            closeProfile();
-        }
-    });
+        closeProfile();
+    }
+});
 
     // =========================================
     // CHATBOT ELEMENTS
@@ -476,7 +553,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("chatForm");
     const input = document.getElementById("userInput");
     const messages = document.getElementById("messages");
-    const chatHistoryList = document.getElementById("chatHistoryList");
 
     const attachBtn = document.getElementById("attachBtn");
     const attachmentMenu = document.getElementById("attachmentMenu");
@@ -500,7 +576,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const API_URL =
-        "https://my-ai-chatbot-api.abdurrshaik.workers.dev/chat";
+    "https://my-ai-chatbot-api.abdurrshaik.workers.dev/chat";
 
     const STORAGE_KEY = "aiChatbotConversationsV1";
 
@@ -517,6 +593,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let selectedImages = [];
     let isSending = false;
 
+
     // =========================================
     // IMAGE PREVIEW AREA
     // =========================================
@@ -531,17 +608,22 @@ document.addEventListener("DOMContentLoaded", function () {
         previewArea.className = "attachment-preview";
     }
 
-    previewArea.setAttribute("aria-label", "Selected image attachments");
+    previewArea.setAttribute(
+        "aria-label",
+        "Selected image attachments"
+    );
 
     if (inputArea && form) {
         inputArea.insertBefore(previewArea, form);
     }
 
+
     // =========================================
     // ATTACHMENT STATUS MESSAGE
     // =========================================
 
-    let attachmentStatus = document.getElementById("attachmentStatus");
+    let attachmentStatus =
+        document.getElementById("attachmentStatus");
 
     if (!attachmentStatus) {
         attachmentStatus = document.createElement("div");
@@ -563,6 +645,7 @@ document.addEventListener("DOMContentLoaded", function () {
         attachmentStatus.textContent = text || "";
         attachmentStatus.style.color = isError ? "#dc2626" : "";
     }
+
 
     // =========================================
     // ATTACHMENT MENU
@@ -624,6 +707,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+
     // =========================================
     // IMAGE READING AND VALIDATION
     // =========================================
@@ -633,7 +717,10 @@ document.addEventListener("DOMContentLoaded", function () {
             return file.type;
         }
 
-        const extension = file.name.split(".").pop().toLowerCase();
+        const extension = file.name
+            .split(".")
+            .pop()
+            .toLowerCase();
 
         const types = {
             jpg: "image/jpeg",
@@ -666,7 +753,7 @@ document.addEventListener("DOMContentLoaded", function () {
             reader.onerror = function () {
                 reject(
                     reader.error ||
-                        new Error("The browser could not read this file.")
+                    new Error("The browser could not read this file.")
                 );
             };
 
@@ -737,13 +824,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     selectedImages.length + " image(s) attached.",
                     false
                 );
+
             } catch (error) {
                 console.error("Image reading error:", error);
                 console.error("Selected file:", file);
 
                 setAttachmentStatus(
                     "Could not read image: " +
-                        (error.message || "Unknown error"),
+                    (error.message || "Unknown error"),
                     true
                 );
             }
@@ -777,7 +865,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             removeButton.type = "button";
             removeButton.textContent = "×";
-            removeButton.setAttribute("aria-label", "Remove " + image.name);
+            removeButton.setAttribute(
+                "aria-label",
+                "Remove " + image.name
+            );
 
             removeButton.addEventListener("click", function () {
                 selectedImages.splice(index, 1);
@@ -806,149 +897,169 @@ document.addEventListener("DOMContentLoaded", function () {
 
         fileInput.addEventListener("change", async function () {
             await handleSelectedFiles(fileInput.files);
+
+            // Allow the same image to be selected again later.
             fileInput.value = "";
         });
     });
 
+
     // =========================================
-    // MOBILE SIDEBAR
-    // =========================================
+// MOBILE SIDEBAR
+// =========================================
 
-    let sidebarHistoryOpen = false;
 
-    function closeSidebar() {
-        if (!sidebar || !app) return;
+// =========================================
+// MOBILE SIDEBAR
+// =========================================
 
-        if (window.innerWidth <= 768 && sidebarHistoryOpen) {
-            history.back();
-            return;
-        }
+// Track whether the mobile menu has its own browser history entry.
+let sidebarHistoryOpen = false;
 
-        sidebar.classList.remove("sidebar-open");
-        app.classList.remove("sidebar-visible");
+function closeSidebar() {
+    if (!sidebar || !app) return;
 
-        if (sidebarToggle) {
-            sidebarToggle.setAttribute("aria-expanded", "false");
-        }
+    // On mobile, use browser history to handle closing.
+    if (window.innerWidth <= 768 && sidebarHistoryOpen) {
+        history.back();
+        return;
     }
 
-    function openSidebar() {
-        if (!sidebar || !app) return;
-
-        if (window.innerWidth <= 768 && !sidebarHistoryOpen) {
-            history.pushState(
-                { mobileSidebar: true },
-                "",
-                window.location.pathname + "#menu"
-            );
-
-            sidebarHistoryOpen = true;
-        }
-
-        sidebar.classList.add("sidebar-open");
-        app.classList.add("sidebar-visible");
-
-        if (sidebarToggle) {
-            sidebarToggle.setAttribute("aria-expanded", "true");
-        }
-    }
-
-    function toggleSidebar() {
-        if (!sidebar || !app) return;
-
-        if (app.classList.contains("sidebar-visible")) {
-            closeSidebar();
-        } else {
-            openSidebar();
-        }
-    }
-
-    if (sidebar && app) {
-        if (window.innerWidth <= 768) {
-            sidebar.classList.remove("sidebar-open");
-            app.classList.remove("sidebar-visible");
-        } else {
-            openSidebar();
-        }
-    }
+    sidebar.classList.remove("sidebar-open");
+    app.classList.remove("sidebar-visible");
 
     if (sidebarToggle) {
-        sidebarToggle.addEventListener("click", toggleSidebar);
+        sidebarToggle.setAttribute("aria-expanded", "false");
+    }
+}
+
+function openSidebar() {
+    if (!sidebar || !app) return;
+
+    // Add a history entry when opening the mobile menu.
+    if (window.innerWidth <= 768 && !sidebarHistoryOpen) {
+        history.pushState(
+            { mobileSidebar: true },
+            "",
+            window.location.pathname + "#menu"
+        );
+
+        sidebarHistoryOpen = true;
     }
 
-    window.addEventListener("popstate", function () {
-        if (!sidebarHistoryOpen) return;
+    sidebar.classList.add("sidebar-open");
+    app.classList.add("sidebar-visible");
 
+    if (sidebarToggle) {
+        sidebarToggle.setAttribute("aria-expanded", "true");
+    }
+}
+
+function toggleSidebar() {
+    if (!sidebar || !app) return;
+
+    if (app.classList.contains("sidebar-visible")) {
+        closeSidebar();
+    } else {
+        openSidebar();
+    }
+}
+
+// Start with the sidebar closed on mobile.
+if (sidebar && app) {
+    if (window.innerWidth <= 768) {
+        sidebar.classList.remove("sidebar-open");
+        app.classList.remove("sidebar-visible");
+    } else {
+        openSidebar();
+    }
+}
+
+// Menu button
+if (sidebarToggle) {
+    sidebarToggle.addEventListener("click", toggleSidebar);
+}
+
+// Android/browser Back button
+window.addEventListener("popstate", function () {
+    if (!sidebarHistoryOpen) return;
+
+    sidebarHistoryOpen = false;
+
+    sidebar.classList.remove("sidebar-open");
+    app.classList.remove("sidebar-visible");
+
+    if (sidebarToggle) {
+        sidebarToggle.setAttribute("aria-expanded", "false");
+    }
+});
+
+// Close the menu with Escape on a keyboard.
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        closeSidebar();
+    }
+});
+
+// Handle screen resizing.
+window.addEventListener("resize", function () {
+    if (window.innerWidth > 768) {
         sidebarHistoryOpen = false;
-
+        sidebar.classList.add("sidebar-open");
+        app.classList.add("sidebar-visible");
+    } else {
         sidebar.classList.remove("sidebar-open");
         app.classList.remove("sidebar-visible");
 
         if (sidebarToggle) {
             sidebarToggle.setAttribute("aria-expanded", "false");
         }
-    });
-
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            closeSidebar();
-        }
-    });
-
-    window.addEventListener("resize", function () {
-        if (window.innerWidth > 768) {
-            sidebarHistoryOpen = false;
-            sidebar.classList.add("sidebar-open");
-            app.classList.add("sidebar-visible");
-        } else {
-            sidebar.classList.remove("sidebar-open");
-            app.classList.remove("sidebar-visible");
-
-            if (sidebarToggle) {
-                sidebarToggle.setAttribute("aria-expanded", "false");
-            }
-        }
-    });
-
-    // =========================================
-    // MOBILE KEYBOARD / INPUT POSITION
-    // =========================================
-
-    function updateKeyboardPosition() {
-        if (!app) return;
-
-        if (window.visualViewport && window.innerWidth <= 768) {
-            const viewport = window.visualViewport;
-            const keyboardHeight = Math.max(
-                0,
-                window.innerHeight - viewport.height - viewport.offsetTop
-            );
-
-            app.style.setProperty(
-                "--keyboard-height",
-                keyboardHeight + "px"
-            );
-        } else {
-            app.style.setProperty("--keyboard-height", "0px");
-        }
     }
+});
 
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener(
-            "resize",
-            updateKeyboardPosition
+
+// =========================================
+// MOBILE KEYBOARD / INPUT POSITION
+// =========================================
+
+function updateKeyboardPosition() {
+    if (!app) return;
+
+    if (window.visualViewport && window.innerWidth <= 768) {
+        const viewport = window.visualViewport;
+        const keyboardHeight = Math.max(
+            0,
+            window.innerHeight - viewport.height - viewport.offsetTop
         );
-        window.visualViewport.addEventListener(
-            "scroll",
-            updateKeyboardPosition
+
+        app.style.setProperty(
+            "--keyboard-height",
+            keyboardHeight + "px"
         );
+    } else {
+        app.style.setProperty("--keyboard-height", "0px");
     }
+}
 
-    window.addEventListener("resize", updateKeyboardPosition);
-    updateKeyboardPosition();
+if (window.visualViewport) {
+    window.visualViewport.addEventListener(
+        "resize",
+        updateKeyboardPosition
+    );
+
+    window.visualViewport.addEventListener(
+        "scroll",
+        updateKeyboardPosition
+    );
+}
+
+window.addEventListener("resize", updateKeyboardPosition);
+
+updateKeyboardPosition();
+
 
     // =========================================
-    // CONVERSATION DATA & MESSAGING
+    // CONVERSATION DATA
     // =========================================
 
     let conversations = [];
@@ -957,216 +1068,11 @@ document.addEventListener("DOMContentLoaded", function () {
     function createChatId() {
         if (
             window.crypto &&
-            typeof window.crypto.randomUUID === "function"
+                        typeof window.crypto.randomUUID === "function"
         ) {
             return window.crypto.randomUUID();
         }
 
         return (
             Date.now().toString(36) +
-            Math.random().toString(36).substring(2, 10)
-        );
-    }
-
-    function saveConversations() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
-        } catch (error) {
-            console.warn("Could not save conversations:", error);
-        }
-    }
-
-    function loadConversations() {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            conversations = raw ? JSON.parse(raw) : [];
-        } catch (error) {
-            console.warn("Could not load conversations:", error);
-            conversations = [];
-        }
-
-        if (!Array.isArray(conversations) || conversations.length === 0) {
-            createNewConversation();
-        } else {
-            currentChatId = conversations[0].id;
-            renderChatHistory();
-            renderMessages();
-        }
-    }
-
-    function getCurrentConversation() {
-        return (
-            conversations.find(function (chat) {
-                return chat.id === currentChatId;
-            }) || null
-        );
-    }
-
-    function createNewConversation() {
-        const newChat = {
-            id: createChatId(),
-            title: "New Chat",
-            messages: []
-        };
-
-        conversations.unshift(newChat);
-        currentChatId = newChat.id;
-        saveConversations();
-        renderChatHistory();
-        renderMessages();
-    }
-
-    function renderChatHistory() {
-        if (!chatHistoryList) return;
-
-        chatHistoryList.replaceChildren();
-
-        conversations.forEach(function (chat) {
-            const item = document.createElement("button");
-            item.type = "button";
-            item.className =
-                "chat-history-item" +
-                (chat.id === currentChatId ? " active" : "");
-            item.textContent = chat.title || "New Chat";
-
-            item.addEventListener("click", function () {
-                currentChatId = chat.id;
-                renderChatHistory();
-                renderMessages();
-                if (window.innerWidth <= 768) {
-                    closeSidebar();
-                }
-            });
-
-            chatHistoryList.appendChild(item);
-        });
-    }
-
-    function appendMessageBubble(role, text, images) {
-        const bubble = document.createElement("div");
-        bubble.className = "message " + role;
-
-        if (Array.isArray(images) && images.length > 0) {
-            const imgRow = document.createElement("div");
-            imgRow.className = "message-images";
-
-            images.forEach(function (imgData) {
-                const img = document.createElement("img");
-                img.src = imgData.dataURL || imgData;
-                img.alt = imgData.name || "Attached image";
-                img.style.maxWidth = "180px";
-                img.style.borderRadius = "8px";
-                imgRow.appendChild(img);
-            });
-
-            bubble.appendChild(imgRow);
-        }
-
-        if (text) {
-            const textEl = document.createElement("div");
-            textEl.className = "message-text";
-            textEl.textContent = text;
-            bubble.appendChild(textEl);
-        }
-
-        messages.appendChild(bubble);
-        messages.scrollTop = messages.scrollHeight;
-        return bubble;
-    }
-
-    function renderMessages() {
-        messages.replaceChildren();
-        const chat = getCurrentConversation();
-        if (!chat) return;
-
-        chat.messages.forEach(function (msg) {
-            appendMessageBubble(msg.role, msg.content, msg.images);
-        });
-    }
-
-    if (newChatBtn) {
-        newChatBtn.addEventListener("click", function () {
-            if (isSending) return;
-            createNewConversation();
-            if (window.innerWidth <= 768) {
-                closeSidebar();
-            }
-        });
-    }
-
-    form.addEventListener("submit", async function (event) {
-        event.preventDefault();
-        if (isSending) return;
-
-        const prompt = input.value.trim();
-        const attachments = selectedImages.slice();
-
-        if (!prompt && attachments.length === 0) return;
-
-        const chat = getCurrentConversation();
-        if (!chat) return;
-
-        if (chat.messages.length === 0 && prompt) {
-            chat.title =
-                prompt.length > 32 ? prompt.slice(0, 32) + "..." : prompt;
-        }
-
-        const userMsg = {
-            role: "user",
-            content: prompt,
-            images: attachments
-        };
-        chat.messages.push(userMsg);
-        appendMessageBubble("user", prompt, attachments);
-
-        input.value = "";
-        selectedImages = [];
-        renderImagePreviews();
-        setAttachmentStatus("", false);
-        saveConversations();
-        renderChatHistory();
-
-        isSending = true;
-        const typingBubble = appendMessageBubble("assistant", "Thinking...", []);
-
-        try {
-            const response = await fetch(API_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    message: prompt,
-                    images: attachments,
-                    history: chat.messages.slice(0, -1),
-                    deviceTime: getDeviceDateTime()
-                })
-            });
-
-            if (!response.ok) {
-                throw new Error("Server error: " + response.status);
-            }
-
-            const data = await response.json();
-            const replyText =
-                data.reply || data.response || data.message || "No response received.";
-
-            typingBubble.querySelector(".message-text").textContent = replyText;
-            chat.messages.push({
-                role: "assistant",
-                content: replyText,
-                images: []
-            });
-            saveConversations();
-        } catch (error) {
-            console.error("Chat error:", error);
-            typingBubble.querySelector(".message-text").textContent =
-                "Sorry, something went wrong while sending your message.";
-        } finally {
-            isSending = false;
-            messages.scrollTop = messages.scrollHeight;
-        }
-    });
-
-    loadConversations();
-});
+            Math.random().toString(3
