@@ -16,7 +16,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
 
-const WORKER_URL = "https://my-ai-chatbot-api.abdurrshaik09.workers.dev";
+const WORKER_URL = "https://my-ai-chatbot-api.abdurrshaik.workers.dev";
 const VOICE_TOKEN_ENDPOINT = `${WORKER_URL}/voice-token`;
 const LIVE_WS_BASE =
   "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained";
