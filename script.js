@@ -1,8 +1,12 @@
 import { auth, db } from "./firebase.js";
+
 import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut,
-} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+
 import {
   collection,
   doc,
@@ -14,15 +18,26 @@ import {
   orderBy,
   limit,
   serverTimestamp,
-} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
-const WORKER_URL = "https://my-ai-chatbot-api.abdurrshaik.workers.dev";
+// =====================================
+// CONFIGURATION
+// =====================================
+
+const WORKER_URL =
+  "https://my-ai-chatbot-api.abdurrshaik.workers.dev";
+
 const VOICE_TOKEN_ENDPOINT = `${WORKER_URL}/voice-token`;
+
 const LIVE_WS_BASE =
-  "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained";
+  "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained";
+
+const LIVE_INPUT_SAMPLE_RATE = 16000;
 const LIVE_OUTPUT_SAMPLE_RATE = 24000;
+
 const GUEST_HISTORY_KEY = "ai_astra_guest_chats_v1";
 const GUEST_ACTIVE_KEY = "ai_astra_guest_active_id_v1";
+
 const MAX_GUEST_CHATS = 40;
 const MAX_GUEST_MESSAGES = 120;
 const MAX_ATTACHED_IMAGES = 3;
@@ -30,62 +45,124 @@ const MAX_IMAGE_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_DIMENSION = 1600;
 const IMAGE_OUTPUT_QUALITY = 0.85;
 
-const sidebarEl = document.getElementById("sidebar");
-const menuBtn = document.getElementById("menuBtn");
+// =====================================
+// HTML ELEMENTS
+// =====================================
+
+// Sidebar
+const appEl = document.querySelector(".app");
+const sidebarEl = document.querySelector(".sidebar");
+const sidebarToggleBtn = document.getElementById("sidebarToggle");
 const newChatBtn = document.getElementById("newChatBtn");
-const historyListEl = document.getElementById("historyList");
-const chatAreaEl = document.getElementById("chatArea");
-const welcomeScreenEl = document.getElementById("welcomeScreen");
-const chatFormEl = document.getElementById("chatForm");
-const promptInputEl = document.getElementById("promptInput");
-const sendBtnEl = document.getElementById("sendBtn");
-const attachBtnEl = document.getElementById("attachBtn");
-const imageInputEl = document.getElementById("imageInput");
-const attachmentPreviewEl = document.getElementById("attachmentPreview");
+const chatHistoryEl = document.getElementById("chatHistory");
 
-const userMenuBtn = document.getElementById("userMenuBtn");
-const userDropdown = document.getElementById("userDropdown");
-const userAvatarEl = document.getElementById("userAvatar");
-const userNameEl = document.getElementById("userName");
-const userEmailEl = document.getElementById("userEmail");
-const authActionBtn = document.getElementById("authActionBtn");
+// Header
+const headerProfileBtn = document.getElementById("headerProfileBtn");
+const sidebarProfileBtn = document.getElementById("sidebarProfileBtn");
+const openSignInBtn = document.getElementById("openSignInBtn");
+const openLoginBtn = document.getElementById("openLoginBtn");
 
-const voiceBtnEl = document.getElementById("voiceBtn");
-const voiceOverlayEl = document.getElementById("voiceOverlay");
-const voiceCloseBtnEl = document.getElementById("voiceCloseBtn");
-const voiceOrbEl = document.getElementById("voiceOrb");
-const voiceStatusTextEl = document.getElementById("voiceStatusText");
-const voiceSubTextEl = document.getElementById("voiceSubText");
-const voiceMicToggleBtnEl = document.getElementById("voiceMicToggleBtn");
-const voiceEndBtnEl = document.getElementById("voiceEndBtn");
+// Authentication
+const authModal = document.getElementById("authModal");
+const authForm = document.getElementById("authForm");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authTitle = document.getElementById("authTitle");
+const authDescription = document.getElementById("authDescription");
+const authStatus = document.getElementById("authStatus");
+const loggedOutView = document.getElementById("loggedOutView");
+const loggedInView = document.getElementById("loggedInView");
+const authUserEmail = document.getElementById("userEmail");
+const signUpBtn = document.getElementById("signUpBtn");
+const loginBtn = document.getElementById("loginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+const closeAuthBtn = document.getElementById("closeAuthBtn");
+
+// Profile
+const profileModal = document.getElementById("profileModal");
+const profileCloseBtn = document.getElementById("profileCloseBtn");
+const profileAvatar = document.getElementById("profileAvatar");
+const profileName = document.getElementById("profileName");
+const profileEmail = document.getElementById("profileEmail");
+const profileStatus = document.getElementById("profileStatus");
+const openSettingsBtn = document.getElementById("openSettingsBtn");
+const profileLogoutBtn = document.getElementById("profileLogoutBtn");
+
+// Chat
+const messagesEl = document.getElementById("messages");
+const welcomeEl = document.getElementById("welcome");
+const chatForm = document.getElementById("chatForm");
+const userInput = document.getElementById("userInput");
+const sendBtn = chatForm?.querySelector('button[type="submit"]');
+
+// Attachments
+const attachBtn = document.getElementById("attachBtn");
+const attachmentMenu = document.getElementById("attachmentMenu");
+const cameraOption = document.getElementById("cameraOption");
+const photosOption = document.getElementById("photosOption");
+const filesOption = document.getElementById("filesOption");
+
+const cameraInput = document.getElementById("cameraInput");
+const photosInput = document.getElementById("photosInput");
+const filesInput = document.getElementById("filesInput");
+
+// Voice
+const openVoiceBtn = document.getElementById("openVoiceBtn");
+const voiceOverlay = document.getElementById("voiceOverlay");
+const voiceCloseBtn = document.getElementById("voiceCloseBtn");
+const voiceStatus = document.getElementById("voiceStatus");
+const voiceOrb = document.getElementById("voiceOrb");
+const voiceStartBtn = document.getElementById("voiceStartBtn");
+const voiceMuteBtn = document.getElementById("voiceMuteBtn");
+const voiceStopBtn = document.getElementById("voiceStopBtn");
+
+// =====================================
+// APPLICATION STATE
+// =====================================
 
 let currentUser = null;
 let currentChatId = null;
 let currentMessages = [];
+
 let pendingImages = [];
+
 let isGenerating = false;
 let unsubscribeHistory = null;
 
-// Gemini Live voice state
+// Voice state
 let voiceSocket = null;
+
 let voiceCaptureCtx = null;
 let voiceCaptureSource = null;
 let voiceCaptureProcessor = null;
 let voiceCaptureStream = null;
+
 let voicePlaybackCtx = null;
 let voiceNextPlayTime = 0;
 let voiceActiveSources = [];
+
 let voiceSessionActive = false;
 let voiceConnecting = false;
 let voiceMicMuted = false;
 let voiceSetupComplete = false;
+
 let voiceStatusResetTimer = null;
 
+// Attachment preview
+let attachmentPreviewEl = null;
+
+// =====================================
+// GENERAL HELPERS
+// =====================================
+
 function createChatId() {
-  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+  if (window.crypto?.randomUUID) {
     return window.crypto.randomUUID();
   }
-  return `chat_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+  return `chat_${Date.now()}_${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
 }
 
 function escapeHtml(str) {
@@ -100,76 +177,121 @@ function escapeHtml(str) {
 function sanitizeHttpUrl(url) {
   try {
     const parsed = new URL(String(url || "").trim());
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+
+    if (
+      parsed.protocol === "https:" ||
+      parsed.protocol === "http:"
+    ) {
       return parsed.href;
     }
   } catch {
     // Invalid URL
   }
+
   return null;
 }
 
+function getUserInitials(user) {
+  if (!user) return "G";
+
+  const label = (
+    user.displayName ||
+    user.email ||
+    "U"
+  ).trim();
+
+  return label.charAt(0).toUpperCase() || "U";
+}
+
+// =====================================
+// MARKDOWN FORMATTING
+// =====================================
+
 function formatMessageText(rawText) {
   const text = String(rawText || "");
-  const codeBlockRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
-  let lastIndex = 0;
-  let html = "";
-  let match;
 
-  while ((match = codeBlockRegex.exec(text)) !== null) {
-    html += formatInlineMarkdown(text.slice(lastIndex, match.index));
-    const lang = escapeHtml(match[1] || "code");
-    const code = escapeHtml(match[2].replace(/\n$/, ""));
-    html += `<pre class="code-block"><div class="code-lang">${lang}</div><code>${code}</code></pre>`;
-    lastIndex = codeBlockRegex.lastIndex;
+  // Use Marked and DOMPurify when available.
+  if (
+    window.marked &&
+    typeof window.DOMPurify?.sanitize === "function"
+  ) {
+    try {
+      const html = window.marked.parse(text);
+
+      return window.DOMPurify.sanitize(html, {
+        USE_PROFILES: { html: true },
+      });
+    } catch (error) {
+      console.error("Markdown error:", error);
+    }
   }
 
-  html += formatInlineMarkdown(text.slice(lastIndex));
-  return html;
+  // Safe fallback
+  return escapeHtml(text).replace(/\n/g, "<br>");
 }
 
-function formatInlineMarkdown(segment) {
-  let out = escapeHtml(segment);
-  out = out.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
-  out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-  out = out.replace(/\n/g, "<br>");
-  return out;
-}
+// =====================================
+// IMAGE PROCESSING
+// =====================================
 
-function normalizeImageItem(rawImage) {
-  if (!rawImage || typeof rawImage !== "object") return null;
+function normalizeImageItem(image) {
+  if (!image || typeof image !== "object") {
+    return null;
+  }
+
   const mimeType =
-    typeof rawImage.mimeType === "string" &&
-    rawImage.mimeType.startsWith("image/")
-      ? rawImage.mimeType
+    typeof image.mimeType === "string" &&
+    image.mimeType.startsWith("image/")
+      ? image.mimeType
       : "image/jpeg";
-  const dataUrl =
-    typeof rawImage.dataUrl === "string" &&
-    rawImage.dataUrl.startsWith("data:image/")
-      ? rawImage.dataUrl
-      : typeof rawImage.data === "string" && rawImage.data.trim()
-      ? rawImage.data.startsWith("data:image/")
-        ? rawImage.data
-        : `data:${mimeType};base64,${rawImage.data.trim()}`
-      : "";
+
+  let dataUrl = "";
+
+  if (
+    typeof image.dataUrl === "string" &&
+    image.dataUrl.startsWith("data:image/")
+  ) {
+    dataUrl = image.dataUrl;
+  } else if (
+    typeof image.data === "string" &&
+    image.data.trim()
+  ) {
+    dataUrl = image.data.startsWith("data:image/")
+      ? image.data
+      : `data:${mimeType};base64,${image.data}`;
+  }
+
   if (!dataUrl) return null;
+
   return {
-    name: typeof rawImage.name === "string" && rawImage.name ? rawImage.name : "image",
+    name: image.name || "image",
     mimeType,
     dataUrl,
   };
 }
 
 function getMessageImages(message) {
-  if (!message || !Array.isArray(message.images)) return [];
-  return message.images.map(normalizeImageItem).filter(Boolean);
+  if (!Array.isArray(message?.images)) {
+    return [];
+  }
+
+  return message.images
+    .map(normalizeImageItem)
+    .filter(Boolean);
 }
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(new Error("Could not read the selected image."));
+
+    reader.onload = () => {
+      resolve(String(reader.result || ""));
+    };
+
+    reader.onerror = () => {
+      reject(new Error("Could not read the image."));
+    };
+
     reader.readAsDataURL(file);
   });
 }
@@ -177,225 +299,337 @@ function readFileAsDataUrl(file) {
 function loadImageElement(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
+
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Unsupported or corrupted image file."));
+
+    img.onerror = () => {
+      reject(new Error("Unsupported image file."));
+    };
+
     img.src = src;
   });
 }
 
 async function prepareImageFile(file) {
   if (!file || !file.type.startsWith("image/")) {
-    throw new Error("Please select a valid image file (PNG, JPG, WEBP, or GIF).");
+    throw new Error("Please select an image file.");
   }
+
   if (file.size > MAX_IMAGE_FILE_BYTES) {
-    throw new Error(`"${file.name}" is larger than 4 MB.`);
+    throw new Error(
+      `"${file.name}" is larger than 4 MB.`
+    );
   }
 
   const rawDataUrl = await readFileAsDataUrl(file);
   const img = await loadImageElement(rawDataUrl);
 
-  const largestSide = Math.max(img.width || 0, img.height || 0);
+  const largestSide = Math.max(
+    img.width,
+    img.height
+  );
+
   const scale =
-    largestSide > MAX_IMAGE_DIMENSION ? MAX_IMAGE_DIMENSION / largestSide : 1;
-  const targetWidth = Math.max(1, Math.round((img.width || 1) * scale));
-  const targetHeight = Math.max(1, Math.round((img.height || 1) * scale));
+    largestSide > MAX_IMAGE_DIMENSION
+      ? MAX_IMAGE_DIMENSION / largestSide
+      : 1;
+
+  const width = Math.max(
+    1,
+    Math.round(img.width * scale)
+  );
+
+  const height = Math.max(
+    1,
+    Math.round(img.height * scale)
+  );
 
   const outputMime =
-    file.type === "image/png" || file.type === "image/webp"
+    file.type === "image/png" ||
+    file.type === "image/webp"
       ? file.type
       : "image/jpeg";
 
   const canvas = document.createElement("canvas");
-  canvas.width = targetWidth;
-  canvas.height = targetHeight;
+
+  canvas.width = width;
+  canvas.height = height;
+
   const ctx = canvas.getContext("2d");
+
   if (!ctx) {
-    throw new Error("Could not process image in this browser.");
+    throw new Error("Image processing failed.");
   }
 
   if (outputMime === "image/jpeg") {
-    ctx.fillStyle = "#0b0f17";
-    ctx.fillRect(0, 0, targetWidth, targetHeight);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
   }
-  ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
-  const processedDataUrl =
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const dataUrl =
     scale < 1 || outputMime !== file.type
-      ? canvas.toDataURL(outputMime, IMAGE_OUTPUT_QUALITY)
+      ? canvas.toDataURL(
+          outputMime,
+          IMAGE_OUTPUT_QUALITY
+        )
       : rawDataUrl;
 
   return {
     name: file.name || "image",
     mimeType: outputMime,
-    dataUrl: processedDataUrl,
+    dataUrl,
   };
+}
+
+// =====================================
+// ATTACHMENT PREVIEW
+// =====================================
+
+function createAttachmentPreview() {
+  if (attachmentPreviewEl) return;
+
+  attachmentPreviewEl = document.createElement("div");
+
+  attachmentPreviewEl.id = "attachmentPreview";
+  attachmentPreviewEl.className = "attachment-preview hidden";
+
+  chatForm?.parentElement?.insertBefore(
+    attachmentPreviewEl,
+    chatForm
+  );
 }
 
 function renderAttachmentPreview() {
   if (!attachmentPreviewEl) return;
 
-  if (pendingImages.length === 0) {
-    attachmentPreviewEl.innerHTML = "";
+  attachmentPreviewEl.innerHTML = "";
+
+  if (!pendingImages.length) {
     attachmentPreviewEl.classList.add("hidden");
     return;
   }
 
   attachmentPreviewEl.classList.remove("hidden");
-  attachmentPreviewEl.innerHTML = "";
 
-  pendingImages.forEach((img, index) => {
+  pendingImages.forEach((image, index) => {
     const chip = document.createElement("div");
+
     chip.className = "attachment-chip";
 
     const thumb = document.createElement("img");
-    thumb.src = img.dataUrl;
-    thumb.alt = img.name;
+
+    thumb.src = image.dataUrl;
+    thumb.alt = image.name;
     thumb.className = "attachment-thumb";
 
     const label = document.createElement("span");
+
     label.className = "attachment-name";
-    label.textContent = img.name;
+    label.textContent = image.name;
 
     const removeBtn = document.createElement("button");
+
     removeBtn.type = "button";
     removeBtn.className = "attachment-remove";
-    removeBtn.setAttribute("aria-label", `Remove ${img.name}`);
     removeBtn.textContent = "×";
+
     removeBtn.addEventListener("click", () => {
       pendingImages.splice(index, 1);
+
       renderAttachmentPreview();
       updateSendButtonState();
     });
 
-    chip.appendChild(thumb);
-    chip.appendChild(label);
-    chip.appendChild(removeBtn);
+    chip.append(thumb, label, removeBtn);
+
     attachmentPreviewEl.appendChild(chip);
   });
 }
 
 function clearPendingImages() {
   pendingImages = [];
-  if (imageInputEl) {
-    imageInputEl.value = "";
-  }
+
+  [
+    cameraInput,
+    photosInput,
+    filesInput,
+  ].forEach((input) => {
+    if (input) input.value = "";
+  });
+
   renderAttachmentPreview();
 }
 
 function updateSendButtonState() {
-  if (!sendBtnEl || !promptInputEl) return;
-  const hasText = promptInputEl.value.trim().length > 0;
+  if (!sendBtn || !userInput) return;
+
+  const hasText = userInput.value.trim().length > 0;
   const hasImages = pendingImages.length > 0;
-  sendBtnEl.disabled = isGenerating || (!hasText && !hasImages);
+
+  sendBtn.disabled =
+    isGenerating || (!hasText && !hasImages);
 }
 
 function autoResizeTextarea() {
-  if (!promptInputEl) return;
-  promptInputEl.style.height = "auto";
-  promptInputEl.style.height = `${Math.min(promptInputEl.scrollHeight, 180)}px`;
+  if (!userInput) return;
+
+  userInput.style.height = "auto";
+
+  userInput.style.height =
+    `${Math.min(userInput.scrollHeight, 180)}px`;
 }
 
+// =====================================
+// CHAT DISPLAY
+// =====================================
+
 function setWelcomeVisibility(show) {
-  if (!welcomeScreenEl) return;
-  welcomeScreenEl.classList.toggle("hidden", !show);
+  if (!welcomeEl) return;
+
+  welcomeEl.hidden = !show;
+  welcomeEl.classList.toggle("hidden", !show);
 }
 
 function clearRenderedMessages() {
-  if (!chatAreaEl) return;
-  Array.from(chatAreaEl.querySelectorAll(".message-row, .typing-row")).forEach(
-    (el) => el.remove()
-  );
+  if (!messagesEl) return;
+
+  messagesEl
+    .querySelectorAll(".message-row, .typing-row")
+    .forEach((element) => element.remove());
 }
 
 function createMessageElement(message) {
   const isUser = message.role === "user";
+
   const row = document.createElement("div");
-  row.className = `message-row ${isUser ? "user" : "assistant"}`;
+
+  row.className =
+    `message-row ${isUser ? "user" : "assistant"}`;
 
   const avatar = document.createElement("div");
-  avatar.className = `msg-avatar ${isUser ? "user" : "assistant"}`;
+
+  avatar.className =
+    `msg-avatar ${isUser ? "user" : "assistant"}`;
+
   avatar.textContent = isUser
     ? getUserInitials(currentUser)
     : "✦";
 
   const bubble = document.createElement("div");
+
   bubble.className = "msg-bubble";
 
   const images = getMessageImages(message);
-  if (images.length > 0) {
+
+  if (images.length) {
     const gallery = document.createElement("div");
+
     gallery.className = "msg-images";
-    images.forEach((img) => {
-      const imgEl = document.createElement("img");
-      imgEl.src = img.dataUrl;
-      imgEl.alt = img.name;
-      imgEl.className = "msg-image";
-      imgEl.loading = "lazy";
-      gallery.appendChild(imgEl);
+
+    images.forEach((image) => {
+      const img = document.createElement("img");
+
+      img.src = image.dataUrl;
+      img.alt = image.name;
+      img.className = "msg-image";
+      img.loading = "lazy";
+
+      gallery.appendChild(img);
     });
+
     bubble.appendChild(gallery);
   }
 
   if (message.text) {
-    const bodyEl = document.createElement("div");
-    bodyEl.className = "msg-text";
-    bodyEl.innerHTML = isUser
+    const body = document.createElement("div");
+
+    body.className = "msg-text";
+
+    body.innerHTML = isUser
       ? escapeHtml(message.text).replace(/\n/g, "<br>")
       : formatMessageText(message.text);
-    bubble.appendChild(bodyEl);
+
+    bubble.appendChild(body);
   }
 
-  if (!isUser && Array.isArray(message.sources) && message.sources.length > 0) {
-    const sourcesWrap = document.createElement("div");
-    sourcesWrap.className = "msg-sources";
+  if (
+    !isUser &&
+    Array.isArray(message.sources) &&
+    message.sources.length
+  ) {
+    const wrapper = document.createElement("div");
 
-    const sourcesTitle = document.createElement("div");
-    sourcesTitle.className = "msg-sources-title";
-    sourcesTitle.textContent = "Sources";
-    sourcesWrap.appendChild(sourcesTitle);
+    wrapper.className = "msg-sources";
 
-    const sourcesList = document.createElement("div");
-    sourcesList.className = "msg-sources-list";
+    const heading = document.createElement("div");
 
-    message.sources.forEach((src, idx) => {
-      const safeUrl = sanitizeHttpUrl(src && src.url);
+    heading.className = "msg-sources-title";
+    heading.textContent = "Sources";
+
+    const list = document.createElement("div");
+
+    list.className = "msg-sources-list";
+
+    message.sources.forEach((source, index) => {
+      const safeUrl = sanitizeHttpUrl(source?.url);
+
       if (!safeUrl) return;
 
       const link = document.createElement("a");
+
       link.href = safeUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.className = "source-chip";
-      link.textContent = `${idx + 1}. ${src.title || safeUrl}`;
-      sourcesList.appendChild(link);
+
+      link.textContent =
+        `${index + 1}. ${source.title || safeUrl}`;
+
+      list.appendChild(link);
     });
 
-    if (sourcesList.childElementCount > 0) {
-      sourcesWrap.appendChild(sourcesList);
-      bubble.appendChild(sourcesWrap);
+    if (list.childElementCount) {
+      wrapper.append(heading, list);
+      bubble.appendChild(wrapper);
     }
   }
 
   if (!isUser && message.metaNotice) {
-    const noticeEl = document.createElement("div");
-    noticeEl.className = "msg-notice";
-    noticeEl.textContent = message.metaNotice;
-    bubble.appendChild(noticeEl);
+    const notice = document.createElement("div");
+
+    notice.className = "msg-notice";
+    notice.textContent = message.metaNotice;
+
+    bubble.appendChild(notice);
   }
 
-  row.appendChild(avatar);
-  row.appendChild(bubble);
+  row.append(avatar, bubble);
+
   return row;
 }
 
 function renderMessages(messages) {
   clearRenderedMessages();
-  const list = Array.isArray(messages) ? messages : [];
+
+  const list = Array.isArray(messages)
+    ? messages
+    : [];
+
   setWelcomeVisibility(list.length === 0);
 
-  list.forEach((msg) => {
-    if (!msg || (!msg.text && getMessageImages(msg).length === 0)) return;
-    chatAreaEl.appendChild(createMessageElement(msg));
+  list.forEach((message) => {
+    if (
+      !message ||
+      (!message.text && !getMessageImages(message).length)
+    ) {
+      return;
+    }
+
+    messagesEl.appendChild(
+      createMessageElement(message)
+    );
   });
 
   scrollToBottom();
@@ -403,91 +637,300 @@ function renderMessages(messages) {
 
 function appendMessageToView(message) {
   setWelcomeVisibility(false);
-  chatAreaEl.appendChild(createMessageElement(message));
+
+  messagesEl.appendChild(
+    createMessageElement(message)
+  );
+
   scrollToBottom();
 }
 
 function showTypingIndicator() {
   removeTypingIndicator();
+
   setWelcomeVisibility(false);
 
   const row = document.createElement("div");
+
   row.className = "message-row assistant typing-row";
   row.id = "typingIndicator";
 
   const avatar = document.createElement("div");
+
   avatar.className = "msg-avatar assistant";
   avatar.textContent = "✦";
 
   const bubble = document.createElement("div");
-  bubble.className = "msg-bubble";
-  bubble.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
 
-  row.appendChild(avatar);
-  row.appendChild(bubble);
-  chatAreaEl.appendChild(row);
+  bubble.className = "msg-bubble";
+
+  bubble.innerHTML = `
+    <div class="typing-dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  `;
+
+  row.append(avatar, bubble);
+
+  messagesEl.appendChild(row);
+
   scrollToBottom();
 }
 
 function removeTypingIndicator() {
-  const el = document.getElementById("typingIndicator");
-  if (el) el.remove();
+  document
+    .getElementById("typingIndicator")
+    ?.remove();
 }
 
 function scrollToBottom() {
-  if (!chatAreaEl) return;
-  chatAreaEl.scrollTop = chatAreaEl.scrollHeight;
+  if (!messagesEl) return;
+
+  messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-function getUserInitials(user) {
-  if (!user) return "G";
-  const label = (user.displayName || user.email || "U").trim();
-  return label.charAt(0).toUpperCase() || "U";
-}
+// =====================================
+// AUTHENTICATION UI
+// =====================================
 
 function updateAuthUI(user) {
-  if (!userAvatarEl || !userNameEl || !userEmailEl || !authActionBtn) return;
+  const signedIn = Boolean(user);
+
+  if (openSignInBtn) {
+    openSignInBtn.hidden = signedIn;
+  }
+
+  if (openLoginBtn) {
+    openLoginBtn.hidden = signedIn;
+  }
+
+  if (headerProfileBtn) {
+    headerProfileBtn.hidden = !signedIn;
+  }
+
+  if (sidebarProfileBtn) {
+    sidebarProfileBtn.hidden = !signedIn;
+  }
 
   if (user) {
-    userAvatarEl.textContent = getUserInitials(user);
-    userNameEl.textContent = user.displayName || "AI Astra User";
-    userEmailEl.textContent = user.email || "Signed in";
-    authActionBtn.textContent = "Sign out";
+    const initials = getUserInitials(user);
+
+    headerProfileBtn?.querySelector(".profile-avatar") &&
+      (headerProfileBtn.querySelector(".profile-avatar").textContent =
+        initials);
+
+    sidebarProfileBtn?.querySelector(".profile-avatar") &&
+      (sidebarProfileBtn.querySelector(".profile-avatar").textContent =
+        initials);
+
+    if (profileAvatar) {
+      profileAvatar.textContent = initials;
+    }
+
+    if (profileName) {
+      profileName.textContent =
+        user.displayName || "AI Astra User";
+    }
+
+    if (profileEmail) {
+      profileEmail.textContent = user.email || "";
+    }
+
+    if (authUserEmail) {
+      authUserEmail.textContent = user.email || "";
+    }
+
+    if (loggedOutView) loggedOutView.hidden = true;
+    if (loggedInView) loggedInView.hidden = false;
   } else {
-    userAvatarEl.textContent = "G";
-    userNameEl.textContent = "Guest User";
-    userEmailEl.textContent = "Saved locally in browser";
-    authActionBtn.textContent = "Sign in / Sign up";
+    if (loggedOutView) loggedOutView.hidden = false;
+    if (loggedInView) loggedInView.hidden = true;
+  }
+}
+
+function openAuthModal(mode = "login") {
+  if (!authModal) return;
+
+  if (authTitle) {
+    authTitle.textContent =
+      mode === "signup"
+        ? "Create your AI Astra account"
+        : "Welcome to AI Astra";
+  }
+
+  if (authDescription) {
+    authDescription.textContent =
+      mode === "signup"
+        ? "Create an account to save your chats."
+        : "Log in to continue.";
+  }
+
+  if (authStatus) authStatus.textContent = "";
+
+  if (authForm) {
+    authForm.reset();
+  }
+
+  if (authModal) authModal.hidden = false;
+
+  if (authEmail) {
+    authEmail.focus();
+  }
+}
+
+function closeAuthModal() {
+  if (authModal) authModal.hidden = true;
+}
+
+function openProfile() {
+  if (!currentUser) {
+    openAuthModal("login");
+    return;
+  }
+
+  if (profileModal) {
+    profileModal.hidden = false;
+  }
+
+  closeSidebarOnMobile();
+}
+
+function closeProfile() {
+  if (profileModal) {
+    profileModal.hidden = true;
+  }
+}
+
+async function handleSignUp() {
+  const email = authEmail?.value.trim();
+  const password = authPassword?.value;
+
+  if (!email || !password) {
+    if (authStatus) {
+      authStatus.textContent =
+        "Enter your email and password.";
+    }
+    return;
+  }
+
+  try {
+    if (authStatus) {
+      authStatus.textContent = "Creating account...";
+    }
+
+    await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    if (authStatus) {
+      authStatus.textContent =
+        "Account created successfully.";
+    }
+
+    closeAuthModal();
+  } catch (error) {
+    if (authStatus) {
+      authStatus.textContent =
+        error.message || "Account creation failed.";
+    }
+  }
+}
+
+async function handleLogin() {
+  const email = authEmail?.value.trim();
+  const password = authPassword?.value;
+
+  if (!email || !password) {
+    if (authStatus) {
+      authStatus.textContent =
+        "Enter your email and password.";
+    }
+    return;
+  }
+
+  try {
+    if (authStatus) {
+      authStatus.textContent = "Logging in...";
+    }
+
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    if (authStatus) {
+      authStatus.textContent =
+        "Logged in successfully.";
+    }
+
+    closeAuthModal();
+  } catch (error) {
+    if (authStatus) {
+      authStatus.textContent =
+        error.message || "Login failed.";
+    }
+  }
+}
+
+async function handleLogout() {
+  try {
+    await signOut(auth);
+
+    closeProfile();
+    closeAuthModal();
+  } catch (error) {
+    console.error("Logout error:", error);
+
+    if (profileStatus) {
+      profileStatus.textContent =
+        "Could not log out. Please try again.";
+    }
   }
 }
 
 // =====================================
-// GUEST LOCAL STORAGE HISTORY
+// GUEST CHAT HISTORY
 // =====================================
 
 function readGuestChats() {
   try {
     const raw = localStorage.getItem(GUEST_HISTORY_KEY);
+
     if (!raw) return [];
+
     const parsed = JSON.parse(raw);
+
     if (!Array.isArray(parsed)) return [];
+
     return parsed
-      .filter((c) => c && typeof c.id === "string")
-      .map((c) => ({
-        id: c.id,
-        title: typeof c.title === "string" && c.title.trim() ? c.title.trim() : "New chat",
-        messages: Array.isArray(c.messages)
-          ? c.messages.slice(-MAX_GUEST_MESSAGES).map((m) => ({
-              role: m.role === "user" ? "user" : "assistant",
-              text: typeof m.text === "string" ? m.text : "",
-              images: getMessageImages(m),
-              sources: Array.isArray(m.sources) ? m.sources : [],
-              metaNotice: typeof m.metaNotice === "string" ? m.metaNotice : "",
-            }))
+      .filter((chat) => chat && typeof chat.id === "string")
+      .map((chat) => ({
+        id: chat.id,
+        title: chat.title || "New chat",
+        messages: Array.isArray(chat.messages)
+          ? chat.messages
+              .slice(-MAX_GUEST_MESSAGES)
+              .map((message) => ({
+                role:
+                  message.role === "user"
+                    ? "user"
+                    : "assistant",
+                text: message.text || "",
+                images: getMessageImages(message),
+                sources: Array.isArray(message.sources)
+                  ? message.sources
+                  : [],
+                metaNotice: message.metaNotice || "",
+              }))
           : [],
-        updatedAt: typeof c.updatedAt === "number" ? c.updatedAt : Date.now(),
+        updatedAt: chat.updatedAt || Date.now(),
       }))
-      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, MAX_GUEST_CHATS);
   } catch {
     return [];
@@ -500,141 +943,161 @@ function writeGuestChats(chats) {
       GUEST_HISTORY_KEY,
       JSON.stringify(chats.slice(0, MAX_GUEST_CHATS))
     );
-  } catch {
-    // Ignore storage quota errors
+  } catch (error) {
+    console.warn("Could not save guest chats:", error);
   }
 }
 
-function saveGuestMessagePair(chatId, userMessage, assistantMessage) {
+function saveGuestMessagePair(
+  chatId,
+  userMessage,
+  assistantMessage
+) {
   const chats = readGuestChats();
-  const now = Date.now();
-  const cleanUser = {
-    role: "user",
-    text: userMessage.text || "",
-    images: getMessageImages(userMessage),
-  };
-  const cleanAssistant = {
-    role: "assistant",
-    text: assistantMessage.text || "",
-    sources: Array.isArray(assistantMessage.sources) ? assistantMessage.sources : [],
-    metaNotice:
-      typeof assistantMessage.metaNotice === "string"
-        ? assistantMessage.metaNotice
-        : "",
-  };
 
-  let existing = chats.find((c) => c.id === chatId);
+  const now = Date.now();
+
+  let existing = chats.find(
+    (chat) => chat.id === chatId
+  );
+
   if (!existing) {
-    const derivedTitle =
-      (cleanUser.text || "Image question").replace(/\s+/g, " ").slice(0, 42) ||
-      "New chat";
     existing = {
       id: chatId,
-      title: derivedTitle,
+      title:
+        (userMessage.text || "Image question")
+          .replace(/\s+/g, " ")
+          .slice(0, 42),
       messages: [],
       updatedAt: now,
     };
+
     chats.unshift(existing);
-  } else {
-    if (!existing.title || existing.title === "New chat") {
-      existing.title =
-        (cleanUser.text || "Image question").replace(/\s+/g, " ").slice(0, 42) ||
-        "New chat";
-    }
-    existing.updatedAt = now;
   }
 
-  existing.messages = [...existing.messages, cleanUser, cleanAssistant].slice(
+  existing.messages.push(
+    {
+      role: "user",
+      text: userMessage.text || "",
+      images: getMessageImages(userMessage),
+    },
+    {
+      role: "assistant",
+      text: assistantMessage.text || "",
+      sources: assistantMessage.sources || [],
+      metaNotice: assistantMessage.metaNotice || "",
+    }
+  );
+
+  existing.messages = existing.messages.slice(
     -MAX_GUEST_MESSAGES
   );
 
-  chats.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  existing.updatedAt = now;
+
   writeGuestChats(chats);
-  try {
-    localStorage.setItem(GUEST_ACTIVE_KEY, chatId);
-  } catch {
-    // Ignore storage errors
-  }
-  renderGuestHistorySidebar(chats);
+
+  localStorage.setItem(GUEST_ACTIVE_KEY, chatId);
+
+  renderGuestHistorySidebar();
 }
 
-function deleteGuestChat(chatId) {
-  const remaining = readGuestChats().filter((c) => c.id !== chatId);
-  writeGuestChats(remaining);
+function renderGuestHistorySidebar() {
+  if (!chatHistoryEl) return;
 
-  if (currentChatId === chatId) {
-    startNewChat();
-  }
-  renderGuestHistorySidebar(remaining);
-}
+  const chats = readGuestChats();
 
-function renderGuestHistorySidebar(chats = readGuestChats()) {
-  if (!historyListEl) return;
-  historyListEl.innerHTML = "";
+  chatHistoryEl.innerHTML = "";
 
   if (!chats.length) {
-    historyListEl.innerHTML = `<div class="history-empty">No saved chats yet</div>`;
+    chatHistoryEl.innerHTML =
+      `<div class="history-empty">No saved chats yet</div>`;
+
     return;
   }
 
   chats.forEach((chat) => {
     const item = document.createElement("div");
-    item.className = `history-item${chat.id === currentChatId ? " active" : ""}`;
+
+    item.className =
+      `history-item${chat.id === currentChatId ? " active" : ""}`;
 
     const titleBtn = document.createElement("button");
+
     titleBtn.type = "button";
     titleBtn.className = "history-title-btn";
     titleBtn.textContent = chat.title || "New chat";
-    titleBtn.title = chat.title || "New chat";
+
     titleBtn.addEventListener("click", () => {
       selectGuestChat(chat.id);
       closeSidebarOnMobile();
     });
 
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "history-delete-btn";
-    delBtn.setAttribute("aria-label", "Delete chat");
-    delBtn.title = "Delete chat";
-    delBtn.textContent = "🗑";
-    delBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
+    const deleteBtn = document.createElement("button");
+
+    deleteBtn.type = "button";
+    deleteBtn.className = "history-delete-btn";
+    deleteBtn.textContent = "🗑";
+    deleteBtn.title = "Delete chat";
+
+    deleteBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+
       deleteGuestChat(chat.id);
     });
 
-    item.appendChild(titleBtn);
-    item.appendChild(delBtn);
-    historyListEl.appendChild(item);
+    item.append(titleBtn, deleteBtn);
+
+    chatHistoryEl.appendChild(item);
   });
 }
 
 function selectGuestChat(chatId) {
-  const chats = readGuestChats();
-  const found = chats.find((c) => c.id === chatId);
-  if (!found) {
+  const chat = readGuestChats().find(
+    (item) => item.id === chatId
+  );
+
+  if (!chat) {
     startNewChat();
     return;
   }
-  currentChatId = found.id;
-  currentMessages = found.messages.map((m) => ({
-    role: m.role,
-    text: m.text,
-    images: getMessageImages(m),
-    sources: Array.isArray(m.sources) ? m.sources : [],
-    metaNotice: typeof m.metaNotice === "string" ? m.metaNotice : "",
-  }));
-  try {
-    localStorage.setItem(GUEST_ACTIVE_KEY, currentChatId);
-  } catch {
-    // Ignore storage errors
-  }
+
+  currentChatId = chat.id;
+  currentMessages = chat.messages;
+
+  localStorage.setItem(
+    GUEST_ACTIVE_KEY,
+    currentChatId
+  );
+
   renderMessages(currentMessages);
-  renderGuestHistorySidebar(chats);
+  renderGuestHistorySidebar();
+}
+
+function deleteGuestChat(chatId) {
+  const chats = readGuestChats().filter(
+    (chat) => chat.id !== chatId
+  );
+
+  writeGuestChats(chats);
+
+  if (currentChatId === chatId) {
+    startNewChat();
+  }
+
+  renderGuestHistorySidebar();
 }
 
 // =====================================
-// FIRESTORE HISTORY (SIGNED-IN USERS)
+// FIRESTORE CHAT HISTORY
 // =====================================
+
+function unsubscribeUserHistory() {
+  if (typeof unsubscribeHistory === "function") {
+    unsubscribeHistory();
+    unsubscribeHistory = null;
+  }
+}
 
 function subscribeUserHistory(uid) {
   unsubscribeUserHistory();
@@ -648,134 +1111,156 @@ function subscribeUserHistory(uid) {
   unsubscribeHistory = onSnapshot(
     q,
     (snapshot) => {
-      const chats = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data() || {};
-        chats.push({
-          id: docSnap.id,
-          title:
-            typeof data.title === "string" && data.title.trim()
-              ? data.title.trim()
-              : "New chat",
-        });
-      });
-      renderFirestoreHistorySidebar(chats);
+      renderFirestoreHistorySidebar(
+        snapshot.docs.map((item) => ({
+          id: item.id,
+          title: item.data().title || "New chat",
+        }))
+      );
     },
-    (err) => {
-      console.error("History listener error:", err);
+    (error) => {
+      console.error("Firestore history error:", error);
     }
   );
 }
 
-function unsubscribeUserHistory() {
-  if (typeof unsubscribeHistory === "function") {
-    unsubscribeHistory();
-    unsubscribeHistory = null;
-  }
-}
-
 function renderFirestoreHistorySidebar(chats) {
-  if (!historyListEl) return;
-  historyListEl.innerHTML = "";
+  if (!chatHistoryEl) return;
+
+  chatHistoryEl.innerHTML = "";
 
   if (!chats.length) {
-    historyListEl.innerHTML = `<div class="history-empty">No saved chats yet</div>`;
+    chatHistoryEl.innerHTML =
+      `<div class="history-empty">No saved chats yet</div>`;
+
     return;
   }
 
   chats.forEach((chat) => {
     const item = document.createElement("div");
-    item.className = `history-item${chat.id === currentChatId ? " active" : ""}`;
+
+    item.className =
+      `history-item${chat.id === currentChatId ? " active" : ""}`;
 
     const titleBtn = document.createElement("button");
+
     titleBtn.type = "button";
     titleBtn.className = "history-title-btn";
-    titleBtn.textContent = chat.title || "New chat";
-    titleBtn.title = chat.title || "New chat";
+    titleBtn.textContent = chat.title;
+
     titleBtn.addEventListener("click", async () => {
       await selectFirestoreChat(chat.id);
       closeSidebarOnMobile();
     });
 
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "history-delete-btn";
-    delBtn.setAttribute("aria-label", "Delete chat");
-    delBtn.title = "Delete chat";
-    delBtn.textContent = "🗑";
-    delBtn.addEventListener("click", async (e) => {
-      e.stopPropagation();
+    const deleteBtn = document.createElement("button");
+
+    deleteBtn.type = "button";
+    deleteBtn.className = "history-delete-btn";
+    deleteBtn.textContent = "🗑";
+
+    deleteBtn.addEventListener("click", async () => {
       await deleteFirestoreChat(chat.id);
     });
 
-    item.appendChild(titleBtn);
-    item.appendChild(delBtn);
-    historyListEl.appendChild(item);
+    item.append(titleBtn, deleteBtn);
+
+    chatHistoryEl.appendChild(item);
   });
 }
 
 async function selectFirestoreChat(chatId) {
   if (!currentUser) return;
+
   try {
-    const ref = doc(db, "users", currentUser.uid, "chats", chatId);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      startNewChat();
-      return;
-    }
-    const data = snap.data() || {};
-    currentChatId = snap.id;
+    const ref = doc(
+      db,
+      "users",
+      currentUser.uid,
+      "chats",
+      chatId
+    );
+
+    const snapshot = await getDoc(ref);
+
+    if (!snapshot.exists()) return;
+
+    const data = snapshot.data();
+
+    currentChatId = chatId;
+
     currentMessages = Array.isArray(data.messages)
-      ? data.messages.map((m) => ({
-          role: m.role === "user" ? "user" : "assistant",
-          text: typeof m.text === "string" ? m.text : "",
+      ? data.messages.map((message) => ({
+          role:
+            message.role === "user"
+              ? "user"
+              : "assistant",
+          text: message.text || "",
           images: [],
-          sources: Array.isArray(m.sources) ? m.sources : [],
-          metaNotice: typeof m.metaNotice === "string" ? m.metaNotice : "",
+          sources: message.sources || [],
+          metaNotice: message.metaNotice || "",
         }))
       : [];
+
     renderMessages(currentMessages);
-    highlightActiveHistoryItem();
-  } catch (err) {
-    console.error("Failed to open chat:", err);
+    renderFirestoreHistorySidebar(
+      [{
+        id: chatId,
+        title: data.title || "New chat",
+      }]
+    );
+  } catch (error) {
+    console.error("Could not open chat:", error);
   }
 }
 
-async function saveFirestoreMessagePair(chatId, userMessage, assistantMessage) {
+async function saveFirestoreMessagePair(
+  chatId,
+  userMessage,
+  assistantMessage
+) {
   if (!currentUser) return;
-  const cleanUser = {
-    role: "user",
-    text: userMessage.text || "",
-  };
-  const cleanAssistant = {
-    role: "assistant",
-    text: assistantMessage.text || "",
-    sources: Array.isArray(assistantMessage.sources) ? assistantMessage.sources : [],
-    metaNotice:
-      typeof assistantMessage.metaNotice === "string"
-        ? assistantMessage.metaNotice
-        : "",
-  };
 
-  const ref = doc(db, "users", currentUser.uid, "chats", chatId);
-  const snap = await getDoc(ref);
+  const ref = doc(
+    db,
+    "users",
+    currentUser.uid,
+    "chats",
+    chatId
+  );
 
-  let existingMessages = [];
+  const snapshot = await getDoc(ref);
+
+  let oldMessages = [];
+
   let title =
-    (cleanUser.text || "Image question").replace(/\s+/g, " ").slice(0, 42) ||
-    "New chat";
+    (userMessage.text || "Image question")
+      .replace(/\s+/g, " ")
+      .slice(0, 42);
 
-  if (snap.exists()) {
-    const data = snap.data() || {};
-    if (Array.isArray(data.messages)) {
-      existingMessages = data.messages;
-    }
-    if (typeof data.title === "string" && data.title.trim()) {
-      title = data.title.trim();
-    }
+  if (snapshot.exists()) {
+    const data = snapshot.data();
+
+    oldMessages = Array.isArray(data.messages)
+      ? data.messages
+      : [];
+
+    title = data.title || title;
   }
 
-  const updatedMessages = [...existingMessages, cleanUser, cleanAssistant];
+  const updatedMessages = [
+    ...oldMessages,
+    {
+      role: "user",
+      text: userMessage.text || "",
+    },
+    {
+      role: "assistant",
+      text: assistantMessage.text || "",
+      sources: assistantMessage.sources || [],
+      metaNotice: assistantMessage.metaNotice || "",
+    },
+  ];
 
   await setDoc(
     ref,
@@ -790,64 +1275,91 @@ async function saveFirestoreMessagePair(chatId, userMessage, assistantMessage) {
 
 async function deleteFirestoreChat(chatId) {
   if (!currentUser) return;
+
   try {
-    await deleteDoc(doc(db, "users", currentUser.uid, "chats", chatId));
+    await deleteDoc(
+      doc(db, "users", currentUser.uid, "chats", chatId)
+    );
+
     if (currentChatId === chatId) {
       startNewChat();
     }
-  } catch (err) {
-    console.error("Failed to delete chat:", err);
+  } catch (error) {
+    console.error("Could not delete chat:", error);
   }
 }
 
-function highlightActiveHistoryItem() {
-  if (!historyListEl) return;
-  const chats = currentUser ? null : readGuestChats();
-  if (!currentUser && chats) {
-    renderGuestHistorySidebar(chats);
-    return;
-  }
-  historyListEl.querySelectorAll(".history-item").forEach((el) => {
-    el.classList.remove("active");
-  });
-}
+// =====================================
+// NEW CHAT
+// =====================================
 
 function startNewChat() {
   currentChatId = createChatId();
-  currentMessages = [];
-  clearPendingImages();
-  renderMessages([]);
-  if (promptInputEl) {
-    promptInputEl.value = "";
-    autoResizeTextarea();
-    promptInputEl.focus();
-  }
-  updateSendButtonState();
-  if (!currentUser) {
-    try {
-      localStorage.removeItem(GUEST_ACTIVE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
-    renderGuestHistorySidebar();
-  } else {
-    highlightActiveHistoryItem();
-  }
-}
 
-function closeSidebarOnMobile() {
-  if (window.innerWidth <= 768 && sidebarEl) {
-    sidebarEl.classList.remove("open");
+  currentMessages = [];
+
+  clearPendingImages();
+
+  renderMessages([]);
+
+  if (userInput) {
+    userInput.value = "";
+    autoResizeTextarea();
+  }
+
+  updateSendButtonState();
+
+  if (!currentUser) {
+    localStorage.removeItem(GUEST_ACTIVE_KEY);
+
+    renderGuestHistorySidebar();
   }
 }
 
 // =====================================
-// DATE, TIME & WEATHER CONTEXT (CITY-AWARE)
+// SIDEBAR
+// =====================================
+
+function closeSidebarOnMobile() {
+  if (window.innerWidth <= 768) {
+    sidebarEl?.classList.remove(
+      "open",
+      "sidebar-open"
+    );
+
+    appEl?.classList.remove("sidebar-visible");
+
+    sidebarToggleBtn?.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+  }
+}
+
+function toggleSidebar() {
+  if (!sidebarEl) return;
+
+  const isOpen =
+    sidebarEl.classList.contains("open") ||
+    sidebarEl.classList.contains("sidebar-open");
+
+  sidebarEl.classList.toggle("open", !isOpen);
+  sidebarEl.classList.toggle("sidebar-open", !isOpen);
+
+  appEl?.classList.toggle("sidebar-visible", !isOpen);
+
+  sidebarToggleBtn?.setAttribute(
+    "aria-expanded",
+    String(!isOpen)
+  );
+}
+
+// =====================================
+// DATE AND TIME
 // =====================================
 
 function getCurrentDateTimeString() {
-  const now = new Date();
-  return now.toLocaleString("en-IN", {
+  return new Date().toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
     weekday: "long",
     year: "numeric",
@@ -860,6 +1372,10 @@ function getCurrentDateTimeString() {
   });
 }
 
+// =====================================
+// WEATHER
+// =====================================
+
 function weatherCodeToText(code) {
   const map = {
     0: "Clear sky",
@@ -867,93 +1383,53 @@ function weatherCodeToText(code) {
     2: "Partly cloudy",
     3: "Overcast",
     45: "Fog",
-    48: "Depositing rime fog",
+    48: "Fog",
     51: "Light drizzle",
     53: "Moderate drizzle",
-    55: "Dense drizzle",
-    61: "Slight rain",
+    55: "Heavy drizzle",
+    61: "Light rain",
     63: "Moderate rain",
     65: "Heavy rain",
-    71: "Slight snow",
+    71: "Light snow",
     73: "Moderate snow",
     75: "Heavy snow",
     80: "Rain showers",
     81: "Moderate rain showers",
-    82: "Violent rain showers",
+    82: "Heavy rain showers",
     95: "Thunderstorm",
   };
-  return map[code] || `Weather code ${code}`;
+
+  return map[code] || "Unknown conditions";
+}
+
+function isWeatherQuestion(message) {
+  return /\b(weather|temperature|temp|rain|raining|forecast|humidity|wind speed)\b/i.test(
+    message
+  );
 }
 
 function extractRequestedCity(message) {
-  const text = String(message || "").trim();
-  if (!text) return null;
+  const match = String(message || "").match(
+    /\b(?:weather|temperature|temp|forecast)\s+(?:in|at|for)\s+([a-zA-Z][a-zA-Z\s'-]{1,40}?)(?=[?.!,;:]|\s+(?:today|tomorrow|now|currently|please)\b|$)/i
+  );
 
-  const isWeatherQuery =
-    /\b(weather|temperature|temp|rain|raining|forecast|climate|humidity|hot|cold)\b/i.test(
-      text
-    );
-  if (!isWeatherQuery) return null;
-
-  const stopWords = new Set([
-    "today",
-    "tomorrow",
-    "now",
-    "right now",
-    "currently",
-    "outside",
-    "here",
-    "there",
-    "the weather",
-    "a weather",
-    "my",
-    "local",
-  ]);
-
-  const patterns = [
-    /\b(?:weather|temperature|temp|forecast|climate|humidity)\s+(?:in|at|for|of)\s+([a-zA-Z][a-zA-Z\s'-]{1,40}?)(?=[?.!,;:]|\s+(?:today|tomorrow|now|currently|please|pls|weather|temperature|forecast)\b|$)/i,
-    /\b([a-zA-Z][a-zA-Z\s'-]{1,35}?)\s+(?:weather|temperature|temp|forecast|climate)\b/i,
-  ];
-
-  for (const pattern of patterns) {
-    const match = text.match(pattern);
-    if (match && match[1]) {
-      let candidate = match[1]
-        .replace(
-          /^(?:the|a|an|current|present|local|today's|todays|check|tell me|what is|what's)\s+/i,
-          ""
-        )
-        .replace(/\s+(?:city|town|village|district|state|india)$/i, "")
-        .trim();
-
-      if (
-        candidate.length >= 2 &&
-        !stopWords.has(candidate.toLowerCase()) &&
-        !/\b(weather|temperature|forecast|today|tomorrow|now)\b/i.test(candidate)
-      ) {
-        return candidate;
-      }
-    }
-  }
-
-  return null;
+  return match?.[1]?.trim() || null;
 }
 
-async function fetchOpenMeteoWeather(lat, lon, labelName, countryName = "") {
-  const weatherRes = await fetch(
-    `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(
-      lat
-    )}&longitude=${encodeURIComponent(
-      lon
-    )}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m`
+async function fetchWeather(lat, lon, location) {
+  const response = await fetch(
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m`
   );
-  const weatherData = await weatherRes.json();
-  const current = weatherData.current || {};
+
+  if (!response.ok) {
+    throw new Error("Weather service unavailable.");
+  }
+
+  const data = await response.json();
+  const current = data.current || {};
 
   return {
-    location: countryName ? `${labelName}, ${countryName}` : labelName,
-    latitude: Number(lat).toFixed(4),
-    longitude: Number(lon).toFixed(4),
+    location,
     temperatureC: current.temperature_2m,
     feelsLikeC: current.apparent_temperature,
     humidityPercent: current.relative_humidity_2m,
@@ -962,376 +1438,522 @@ async function fetchOpenMeteoWeather(lat, lon, labelName, countryName = "") {
   };
 }
 
-async function getWeatherForCity(cityName) {
+async function getWeatherForCity(city) {
   try {
-    const geoRes = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-        cityName
-      )}&count=5&language=en&format=json`
+    const response = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json`
     );
-    const geoData = await geoRes.json();
-    const results = Array.isArray(geoData.results) ? geoData.results : [];
+
+    if (!response.ok) return null;
+
+    const data = await response.json();
+
+    const results = data.results || [];
+
     if (!results.length) return null;
 
     const match =
-      results.find((r) => /india/i.test(r.country || "")) || results[0];
+      results.find((item) =>
+        /india/i.test(item.country || "")
+      ) || results[0];
 
-    const placeParts = [match.name];
-    if (match.admin2 && match.admin2 !== match.name) {
-      placeParts.push(match.admin2);
-    }
-    if (match.admin1 && match.admin1 !== match.name) {
-      placeParts.push(match.admin1);
-    }
+    const location = [
+      match.name,
+      match.admin1,
+      match.country,
+    ]
+      .filter(Boolean)
+      .join(", ");
 
-    return await fetchOpenMeteoWeather(
+    return await fetchWeather(
       match.latitude,
       match.longitude,
-      placeParts.join(", "),
-      match.country || ""
+      location
     );
   } catch {
     return null;
   }
 }
 
-async function getCurrentWeather(userMessage = "") {
-  const requestedCity = extractRequestedCity(userMessage);
+async function getCurrentWeather(message) {
+  if (!isWeatherQuestion(message)) {
+    return null;
+  }
+
+  const requestedCity = extractRequestedCity(message);
+
   if (requestedCity) {
-    const cityWeather = await getWeatherForCity(requestedCity);
-    if (cityWeather) {
-      return cityWeather;
-    }
+    const cityWeather =
+      await getWeatherForCity(requestedCity);
+
+    if (cityWeather) return cityWeather;
+
+    return {
+      status: `Could not find weather for ${requestedCity}.`,
+    };
+  }
+
+  if (!navigator.geolocation) {
+    return {
+      status: "Location is not supported by this browser.",
+    };
   }
 
   return new Promise((resolve) => {
-    if (!navigator.geolocation) {
-      resolve({ status: "Geolocation not supported" });
-      return;
-    }
-
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
+      async (position) => {
         try {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
 
-          let placeName = "Current Location";
+          let location = "Current location";
+
           try {
-            const geoRes = await fetch(
+            const response = await fetch(
               `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`
             );
-            const geo = await geoRes.json();
-            placeName =
+
+            const geo = await response.json();
+
+            location =
               geo.city ||
               geo.locality ||
               geo.principalSubdivision ||
-              "Current Location";
+              location;
           } catch {
-            // Keep default place name
+            // Keep fallback location
           }
 
-          const weatherInfo = await fetchOpenMeteoWeather(lat, lon, placeName);
-          resolve(weatherInfo);
+          resolve(
+            await fetchWeather(lat, lon, location)
+          );
         } catch {
-          resolve({ status: "Weather lookup failed" });
+          resolve({
+            status: "Weather lookup failed.",
+          });
         }
       },
       () => {
-        resolve({ status: "Location permission denied or unavailable" });
+        resolve({
+          status: "Location permission denied or unavailable.",
+        });
       },
-      { timeout: 6000 }
+      { timeout: 8000 }
     );
   });
 }
 
 // =====================================
-// TEXT & IMAGE CHAT REQUEST
+// TEXT AND IMAGE CHAT
 // =====================================
 
 async function sendPrompt(rawText) {
   const text = String(rawText || "").trim();
-  const attachedImages = pendingImages.map((img) => ({ ...img }));
 
-  if ((!text && attachedImages.length === 0) || isGenerating) return;
+  const attachedImages = pendingImages.map(
+    (image) => ({ ...image })
+  );
+
+  if (
+    (!text && !attachedImages.length) ||
+    isGenerating
+  ) {
+    return;
+  }
 
   if (!currentChatId) {
     currentChatId = createChatId();
   }
 
   isGenerating = true;
+
   updateSendButtonState();
 
-  if (promptInputEl) {
-    promptInputEl.value = "";
-    autoResizeTextarea();
-  }
+  userInput.value = "";
+  autoResizeTextarea();
+
   clearPendingImages();
 
-  const userMsg = {
+  const userMessage = {
     role: "user",
     text,
     images: attachedImages,
   };
-  currentMessages.push(userMsg);
-  appendMessageToView(userMsg);
+
+  currentMessages.push(userMessage);
+
+  appendMessageToView(userMessage);
+
   showTypingIndicator();
 
   try {
-    const historyPayload = currentMessages
+    const history = currentMessages
       .slice(0, -1)
       .slice(-20)
-      .map((m) => ({
-        role: m.role === "assistant" ? "model" : "user",
-        text: m.text || "",
+      .map((message) => ({
+        role:
+          message.role === "assistant"
+            ? "model"
+            : "user",
+        text: message.text || "",
       }))
-      .filter((m) => m.text.trim().length > 0);
+      .filter((item) => item.text.trim());
 
-    const imagesPayload = attachedImages.map((img) => ({
-      mimeType: img.mimeType,
-      data: img.dataUrl,
+    const images = attachedImages.map((image) => ({
+      mimeType: image.mimeType,
+      data: image.dataUrl,
     }));
 
-    const [currentDateTime, weather] = await Promise.all([
-      Promise.resolve(getCurrentDateTimeString()),
-      getCurrentWeather(text),
-    ]);
+    const [currentDateTime, weather] =
+      await Promise.all([
+        Promise.resolve(getCurrentDateTimeString()),
+        getCurrentWeather(text),
+      ]);
 
-    const response = await fetch(`${WORKER_URL}/chat`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        message: text,
-        images: imagesPayload,
-        history: historyPayload,
-        currentDateTime,
-        weather,
-      }),
-    });
+    const response = await fetch(
+      `${WORKER_URL}/chat`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: text,
+          images,
+          history,
+          currentDateTime,
+          weather,
+        }),
+      }
+    );
 
     const data = await response.json();
+
     removeTypingIndicator();
 
     if (!response.ok) {
-      throw new Error(data.error || `Server error (${response.status})`);
+      throw new Error(
+        data.error || `Server error (${response.status})`
+      );
     }
 
-    const replyText =
-      typeof data.reply === "string" && data.reply.trim()
-        ? data.reply.trim()
-        : "Sorry, I could not generate a response.";
-
-    const sources = Array.isArray(data.sources) ? data.sources : [];
-    const metaNotice =
-      typeof data.notice === "string" && data.notice.trim()
-        ? data.notice.trim()
-        : "";
-
-    const assistantMsg = {
+    const assistantMessage = {
       role: "assistant",
-      text: replyText,
-      sources,
-      metaNotice,
+      text:
+        typeof data.reply === "string"
+          ? data.reply
+          : "Sorry, I could not generate a response.",
+      sources: Array.isArray(data.sources)
+        ? data.sources
+        : [],
+      metaNotice: data.notice || "",
     };
 
-    currentMessages.push(assistantMsg);
-    appendMessageToView(assistantMsg);
+    currentMessages.push(assistantMessage);
+
+    appendMessageToView(assistantMessage);
 
     if (currentUser) {
-      await saveFirestoreMessagePair(currentChatId, userMsg, assistantMsg);
+      await saveFirestoreMessagePair(
+        currentChatId,
+        userMessage,
+        assistantMessage
+      );
     } else {
-      saveGuestMessagePair(currentChatId, userMsg, assistantMsg);
+      saveGuestMessagePair(
+        currentChatId,
+        userMessage,
+        assistantMessage
+      );
     }
-  } catch (err) {
+  } catch (error) {
     removeTypingIndicator();
-    const errorMsg = {
+
+    const errorMessage = {
       role: "assistant",
-      text: `Error: ${err.message || "Unable to reach AI Astra server."}`,
-      sources: [],
-      metaNotice: "",
+      text:
+        `Error: ${error.message || "Unable to reach AI Astra."}`,
     };
-    currentMessages.push(errorMsg);
-    appendMessageToView(errorMsg);
+
+    currentMessages.push(errorMessage);
+
+    appendMessageToView(errorMessage);
   } finally {
     isGenerating = false;
+
     updateSendButtonState();
-    if (promptInputEl) {
-      promptInputEl.focus();
-    }
   }
 }
 
 // =====================================
-// GEMINI LIVE VOICE MODE
+// GEMINI LIVE VOICE CHAT
 // =====================================
 
-function setVoiceOrbState(state, statusLabel, subLabel = "") {
-  if (voiceOrbEl) {
-    voiceOrbEl.classList.remove("listening", "speaking", "thinking");
+function setVoiceState(state, status) {
+  if (voiceOrb) {
+    voiceOrb.classList.remove(
+      "listening",
+      "speaking",
+      "thinking"
+    );
+
     if (state) {
-      voiceOrbEl.classList.add(state);
+      voiceOrb.classList.add(state);
     }
   }
-  if (voiceStatusTextEl && statusLabel) {
-    voiceStatusTextEl.textContent = statusLabel;
-  }
-  if (voiceSubTextEl && typeof subLabel === "string") {
-    voiceSubTextEl.textContent = subLabel;
+
+  if (voiceStatus) {
+    voiceStatus.textContent = status;
   }
 }
 
-function scheduleVoiceStatusReset(statusLabel, subLabel, delayMs = 1400) {
-  if (voiceStatusResetTimer) {
-    clearTimeout(voiceStatusResetTimer);
-    voiceStatusResetTimer = null;
+function updateVoiceButtons() {
+  if (voiceStartBtn) {
+    voiceStartBtn.disabled =
+      voiceSessionActive || voiceConnecting;
   }
-  voiceStatusResetTimer = setTimeout(() => {
-    voiceStatusResetTimer = null;
-    if (!voiceSessionActive) return;
-    if (voiceMicMuted) {
-      setVoiceOrbState("", "Microphone muted", "Tap mic button to unmute");
-    } else {
-      setVoiceOrbState("listening", statusLabel, subLabel);
-    }
-  }, delayMs);
+
+  if (voiceMuteBtn) {
+    voiceMuteBtn.disabled = !voiceSessionActive;
+
+    voiceMuteBtn.textContent =
+      voiceMicMuted ? "Unmute" : "Mute";
+  }
+
+  if (voiceStopBtn) {
+    voiceStopBtn.disabled =
+      !voiceSessionActive && !voiceConnecting;
+  }
 }
 
-function float32ToPcm16Base64(float32Array) {
-  const pcm16 = new Int16Array(float32Array.length);
-  for (let i = 0; i < float32Array.length; i++) {
-    const s = Math.max(-1, Math.min(1, float32Array[i]));
-    pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+function float32ToPcm16Base64(samples) {
+  const pcm16 = new Int16Array(samples.length);
+
+  for (let i = 0; i < samples.length; i++) {
+    const value = Math.max(
+      -1,
+      Math.min(1, samples[i])
+    );
+
+    pcm16[i] =
+      value < 0
+        ? value * 32768
+        : value * 32767;
   }
+
   const bytes = new Uint8Array(pcm16.buffer);
+
   let binary = "";
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(
+      ...bytes.subarray(i, i + 0x8000)
+    );
   }
+
   return btoa(binary);
 }
 
 function pcm16Base64ToFloat32(base64) {
   const binary = atob(base64);
-  const len = binary.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
+
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
     bytes[i] = binary.charCodeAt(i);
   }
-  const sampleCount = Math.floor(bytes.length / 2);
-  const float32 = new Float32Array(sampleCount);
-  const view = new DataView(bytes.buffer, bytes.byteOffset, sampleCount * 2);
-  for (let i = 0; i < sampleCount; i++) {
-    float32[i] = view.getInt16(i * 2, true) / 32768;
+
+  const count = Math.floor(bytes.length / 2);
+
+  const output = new Float32Array(count);
+
+  const view = new DataView(bytes.buffer);
+
+  for (let i = 0; i < count; i++) {
+    output[i] =
+      view.getInt16(i * 2, true) / 32768;
   }
-  return float32;
+
+  return output;
+}
+
+// Resample microphone audio to 16 kHz.
+function resampleAudio(input, inputRate, outputRate) {
+  if (inputRate === outputRate) {
+    return input;
+  }
+
+  const ratio = inputRate / outputRate;
+
+  const outputLength = Math.floor(
+    input.length / ratio
+  );
+
+  const output = new Float32Array(outputLength);
+
+  for (let i = 0; i < outputLength; i++) {
+    const position = i * ratio;
+
+    const left = Math.floor(position);
+    const right = Math.min(
+      left + 1,
+      input.length - 1
+    );
+
+    const fraction = position - left;
+
+    output[i] =
+      input[left] * (1 - fraction) +
+      input[right] * fraction;
+  }
+
+  return output;
 }
 
 async function ensureVoicePlaybackContext() {
+  const AudioContextClass =
+    window.AudioContext ||
+    window.webkitAudioContext;
+
   if (!voicePlaybackCtx) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    voicePlaybackCtx = new AudioCtx({ sampleRate: LIVE_OUTPUT_SAMPLE_RATE });
+    voicePlaybackCtx = new AudioContextClass({
+      sampleRate: LIVE_OUTPUT_SAMPLE_RATE,
+    });
   }
+
   if (voicePlaybackCtx.state === "suspended") {
     await voicePlaybackCtx.resume();
   }
+
   return voicePlaybackCtx;
 }
 
 function stopVoicePlayback() {
-  voiceActiveSources.forEach((src) => {
+  voiceActiveSources.forEach((source) => {
     try {
-      src.stop();
+      source.stop();
+      source.disconnect();
     } catch {
       // Already stopped
     }
-    try {
-      src.disconnect();
-    } catch {
-      // Ignore disconnect errors
-    }
   });
+
   voiceActiveSources = [];
-  if (voicePlaybackCtx) {
-    voiceNextPlayTime = voicePlaybackCtx.currentTime;
-  } else {
-    voiceNextPlayTime = 0;
-  }
+
+  voiceNextPlayTime =
+    voicePlaybackCtx?.currentTime || 0;
 }
 
-async function playPcm16AudioChunk(base64Audio) {
-  if (!voiceSessionActive || !base64Audio) return;
+async function playVoiceAudio(base64Audio) {
+  if (!voiceSessionActive || !base64Audio) {
+    return;
+  }
+
   try {
     const ctx = await ensureVoicePlaybackContext();
-    const samples = pcm16Base64ToFloat32(base64Audio);
+
+    const samples =
+      pcm16Base64ToFloat32(base64Audio);
+
     if (!samples.length) return;
 
-    const buffer = ctx.createBuffer(1, samples.length, LIVE_OUTPUT_SAMPLE_RATE);
+    const buffer = ctx.createBuffer(
+      1,
+      samples.length,
+      LIVE_OUTPUT_SAMPLE_RATE
+    );
+
     buffer.copyToChannel(samples, 0);
 
     const source = ctx.createBufferSource();
+
     source.buffer = buffer;
     source.connect(ctx.destination);
 
     const now = ctx.currentTime;
+
     if (voiceNextPlayTime < now) {
       voiceNextPlayTime = now + 0.02;
     }
+
     source.start(voiceNextPlayTime);
+
     voiceNextPlayTime += buffer.duration;
 
     voiceActiveSources.push(source);
+
     source.onended = () => {
-      voiceActiveSources = voiceActiveSources.filter((s) => s !== source);
+      voiceActiveSources =
+        voiceActiveSources.filter(
+          (item) => item !== source
+        );
+
       if (
         voiceSessionActive &&
-        voiceActiveSources.length === 0 &&
-        !voiceStatusResetTimer
+        voiceActiveSources.length === 0
       ) {
-        if (voiceMicMuted) {
-          setVoiceOrbState("", "Microphone muted", "Tap mic button to unmute");
-        } else {
-          setVoiceOrbState("listening", "Listening...", "Speak naturally to AI Astra");
+        if (!voiceMicMuted) {
+          setVoiceState(
+            "listening",
+            "Listening... Speak naturally to AI Astra."
+          );
         }
       }
     };
 
-    setVoiceOrbState("speaking", "AI Astra speaking...", "Tap End to finish");
-  } catch (err) {
-    console.error("Voice playback error:", err);
+    setVoiceState(
+      "speaking",
+      "AI Astra is speaking..."
+    );
+  } catch (error) {
+    console.error("Voice playback error:", error);
   }
 }
 
+// =====================================
+// MICROPHONE
+// =====================================
+
 async function startMicrophoneStream() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    throw new Error("Microphone access is not supported in this browser.");
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error(
+      "Microphone access is not supported."
+    );
   }
 
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      channelCount: 1,
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true,
-    },
-    video: false,
-  });
+  const stream =
+    await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+      video: false,
+    });
+
   voiceCaptureStream = stream;
 
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AudioCtx();
+  const AudioContextClass =
+    window.AudioContext ||
+    window.webkitAudioContext;
+
+  const ctx = new AudioContextClass();
+
   if (ctx.state === "suspended") {
     await ctx.resume();
   }
+
   voiceCaptureCtx = ctx;
 
-  const inputSampleRate = ctx.sampleRate || 48000;
-  const source = ctx.createMediaStreamSource(stream);
+  const source =
+    ctx.createMediaStreamSource(stream);
+
   voiceCaptureSource = source;
 
-  const processor = ctx.createScriptProcessor(4096, 1, 1);
+  const processor =
+    ctx.createScriptProcessor(4096, 1, 1);
+
   voiceCaptureProcessor = processor;
 
   processor.onaudioprocess = (event) => {
@@ -1345,8 +1967,17 @@ async function startMicrophoneStream() {
       return;
     }
 
-    const inputData = event.inputBuffer.getChannelData(0);
-    const base64Pcm = float32ToPcm16Base64(inputData);
+    const input =
+      event.inputBuffer.getChannelData(0);
+
+    const resampled = resampleAudio(
+      input,
+      ctx.sampleRate,
+      LIVE_INPUT_SAMPLE_RATE
+    );
+
+    const base64 =
+      float32ToPcm16Base64(resampled);
 
     try {
       voiceSocket.send(
@@ -1354,135 +1985,211 @@ async function startMicrophoneStream() {
           realtimeInput: {
             mediaChunks: [
               {
-                mimeType: `audio/pcm;rate=${inputSampleRate}`,
-                data: base64Pcm,
+                mimeType: "audio/pcm;rate=16000",
+                data: base64,
               },
             ],
           },
         })
       );
-    } catch (err) {
-      console.error("Failed sending mic audio:", err);
+    } catch (error) {
+      console.error(
+        "Microphone sending error:",
+        error
+      );
     }
   };
 
   source.connect(processor);
-  processor.connect(ctx.destination);
+
+  // A zero-gain connection keeps the audio processing graph active
+  // without playing microphone audio through the speakers.
+  const silentGain = ctx.createGain();
+
+  silentGain.gain.value = 0;
+
+  processor.connect(silentGain);
+  silentGain.connect(ctx.destination);
 }
 
-async function decodeIncomingSocketData(rawData) {
-  if (typeof rawData === "string") {
-    return rawData;
+// =====================================
+// LIVE SERVER MESSAGES
+// =====================================
+
+async function decodeSocketMessage(data) {
+  if (typeof data === "string") {
+    return data;
   }
-  if (rawData instanceof Blob) {
-    return await rawData.text();
+
+  if (data instanceof Blob) {
+    return await data.text();
   }
-  if (rawData instanceof ArrayBuffer) {
-    return new TextDecoder().decode(rawData);
+
+  if (data instanceof ArrayBuffer) {
+    return new TextDecoder().decode(data);
   }
-  if (ArrayBuffer.isView(rawData)) {
-    return new TextDecoder().decode(rawData);
-  }
+
   return "";
 }
 
 async function handleLiveServerMessage(rawData) {
-  let msg;
   try {
-    const textPayload = await decodeIncomingSocketData(rawData);
-    if (!textPayload) return;
-    msg = JSON.parse(textPayload);
-  } catch {
-    return;
-  }
+    const text = await decodeSocketMessage(rawData);
 
-  if (msg.setupComplete) {
-    voiceSetupComplete = true;
-    try {
-      await startMicrophoneStream();
-      setVoiceOrbState("listening", "Listening...", "Speak naturally to AI Astra");
-    } catch (err) {
-      setVoiceOrbState("", "Microphone error", err.message || "Allow mic permission");
-    }
-    return;
-  }
+    if (!text) return;
 
-  if (msg.serverContent) {
-    if (msg.serverContent.interrupted) {
-      stopVoicePlayback();
-      if (!voiceMicMuted) {
-        setVoiceOrbState("listening", "Listening...", "Interrupted — go ahead");
+    const message = JSON.parse(text);
+
+    if (message.setupComplete) {
+      voiceSetupComplete = true;
+
+      updateVoiceButtons();
+
+      try {
+        await startMicrophoneStream();
+
+        setVoiceState(
+          "listening",
+          "Listening... Speak naturally to AI Astra."
+        );
+      } catch (error) {
+        setVoiceState(
+          "",
+          `Microphone error: ${error.message}`
+        );
       }
+
       return;
     }
 
-    const parts = msg.serverContent.modelTurn?.parts;
-    if (Array.isArray(parts)) {
+    if (message.serverContent) {
+      const serverContent = message.serverContent;
+
+      if (serverContent.interrupted) {
+        stopVoicePlayback();
+
+        setVoiceState(
+          "listening",
+          "Listening... Go ahead."
+        );
+
+        return;
+      }
+
+      const parts =
+        serverContent.modelTurn?.parts || [];
+
       for (const part of parts) {
         if (
-          part.inlineData &&
-          typeof part.inlineData.data === "string" &&
-          String(part.inlineData.mimeType || "").startsWith("audio/pcm")
+          part.inlineData?.data &&
+          String(part.inlineData.mimeType || "")
+            .startsWith("audio/pcm")
         ) {
-          await playPcm16AudioChunk(part.inlineData.data);
+          await playVoiceAudio(
+            part.inlineData.data
+          );
         }
+      }
+
+      if (
+        serverContent.turnComplete &&
+        voiceActiveSources.length === 0
+      ) {
+        setVoiceState(
+          "listening",
+          "Listening... Speak naturally to AI Astra."
+        );
       }
     }
 
-    if (msg.serverContent.turnComplete && voiceActiveSources.length === 0) {
-      if (voiceMicMuted) {
-        setVoiceOrbState("", "Microphone muted", "Tap mic button to unmute");
-      } else {
-        setVoiceOrbState("listening", "Listening...", "Speak naturally to AI Astra");
-      }
+    if (message.goAway) {
+      console.warn(
+        "Gemini Live session is preparing to close."
+      );
     }
+  } catch (error) {
+    console.error(
+      "Could not process voice message:",
+      error
+    );
   }
 }
 
+// =====================================
+// START VOICE SESSION
+// =====================================
+
 async function startVoiceSession() {
-  if (voiceSessionActive || voiceConnecting) return;
+  if (voiceSessionActive || voiceConnecting) {
+    return;
+  }
 
   voiceConnecting = true;
   voiceMicMuted = false;
   voiceSetupComplete = false;
-  if (voiceMicToggleBtnEl) {
-    voiceMicToggleBtnEl.classList.remove("muted");
-    voiceMicToggleBtnEl.textContent = "🎤";
-    voiceMicToggleBtnEl.title = "Mute microphone";
+
+  updateVoiceButtons();
+
+  if (voiceOverlay) {
+    voiceOverlay.hidden = false;
+    voiceOverlay.classList.remove("hidden");
   }
 
-  if (voiceOverlayEl) {
-    voiceOverlayEl.classList.remove("hidden");
-  }
-  setVoiceOrbState("thinking", "Connecting to Gemini Live...", "Requesting voice token");
+  setVoiceState(
+    "thinking",
+    "Connecting to Gemini Live..."
+  );
 
   try {
+    // Start audio context from the button interaction.
     await ensureVoicePlaybackContext();
 
-    const tokenRes = await fetch(VOICE_TOKEN_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    });
-    const tokenData = await tokenRes.json().catch(() => ({}));
+    // Get temporary voice token from Worker.
+    const response = await fetch(
+      VOICE_TOKEN_ENDPOINT,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
 
-    if (!tokenRes.ok || !tokenData.token) {
-      throw new Error(tokenData.error || "Could not get voice token.");
+    const tokenData = await response.json();
+
+    if (!response.ok || !tokenData.token) {
+      throw new Error(
+        tokenData.error ||
+        "Could not get Gemini voice token."
+      );
     }
 
-    const wsUrl = `${LIVE_WS_BASE}?access_token=${encodeURIComponent(
-      tokenData.token
-    )}`;
-    const socket = new WebSocket(wsUrl);
+    const token = tokenData.token;
+
+    const model =
+      tokenData.model || "models/gemini-3.8-live";
+
+    const socketUrl =
+      `${LIVE_WS_BASE}?access_token=${encodeURIComponent(token)}`;
+
+    const socket = new WebSocket(socketUrl);
+
     voiceSocket = socket;
 
     socket.onopen = () => {
       voiceSessionActive = true;
       voiceConnecting = false;
-      setVoiceOrbState("thinking", "Starting voice session...", "Setting up live audio");
 
-      const setupPayload = {
+      updateVoiceButtons();
+
+      setVoiceState(
+        "thinking",
+        "Setting up AI Astra Voice Chat..."
+      );
+
+      const setup = {
         setup: {
-          model: tokenData.model || "models/gemini-3.8-live",
+          model,
           generationConfig: {
             responseModalities: ["AUDIO"],
             speechConfig: {
@@ -1496,46 +2203,83 @@ async function startVoiceSession() {
           systemInstruction: {
             parts: [
               {
-                text: "You are AI Astra, a helpful, friendly, and concise voice assistant. Speak naturally in clear, easy-to-follow sentences.",
+                text: `
+You are AI Astra, a helpful voice assistant.
+
+Speak naturally and clearly.
+Use simple English.
+Give short and understandable answers.
+Help with learning, programming, maths and general questions.
+Be friendly, accurate and respectful.
+Your name is AI Astra.
+                `,
               },
             ],
           },
         },
       };
-      socket.send(JSON.stringify(setupPayload));
+
+      socket.send(JSON.stringify(setup));
     };
 
     socket.onmessage = (event) => {
       handleLiveServerMessage(event.data);
     };
 
-    socket.onerror = (err) => {
-      console.error("Gemini Live WebSocket error:", err);
-      if (voiceSessionActive) {
-        setVoiceOrbState("", "Connection issue", "Voice stream interrupted");
-      }
+    socket.onerror = (error) => {
+      console.error(
+        "Gemini Live WebSocket error:",
+        error
+      );
+
+      setVoiceState(
+        "",
+        "Voice connection error. Please try again."
+      );
     };
 
     socket.onclose = (event) => {
-      console.log("Gemini Live WebSocket closed:", event.code, event.reason);
+      console.log(
+        "Gemini Live closed:",
+        event.code,
+        event.reason
+      );
+
       const wasActive = voiceSessionActive;
+
       cleanupVoiceResources();
-      if (wasActive && voiceOverlayEl && !voiceOverlayEl.classList.contains("hidden")) {
-        setVoiceOrbState("", "Voice session ended", "Tap Close or mic button to restart");
+
+      updateVoiceButtons();
+
+      if (wasActive && voiceOverlay && !voiceOverlay.hidden) {
+        setVoiceState(
+          "",
+          `Voice session ended. ${event.reason || "You can start again."}`
+        );
       }
     };
-  } catch (err) {
-    console.error("Failed to start voice session:", err);
-    cleanupVoiceResources();
-    setVoiceOrbState(
-      "",
-      "Could not start voice mode",
-      err.message || "Please check microphone & connection"
+  } catch (error) {
+    console.error(
+      "Could not start Gemini Live:",
+      error
     );
+
+    cleanupVoiceResources();
+
+    setVoiceState(
+      "",
+      `Could not start voice chat: ${error.message}`
+    );
+
+    updateVoiceButtons();
   } finally {
     voiceConnecting = false;
   }
 }
+
+// =====================================
+// CLEANUP VOICE
+// =====================================
 
 function cleanupVoiceResources() {
   voiceSessionActive = false;
@@ -1554,8 +2298,9 @@ function cleanupVoiceResources() {
       voiceCaptureProcessor.disconnect();
       voiceCaptureProcessor.onaudioprocess = null;
     } catch {
-      // Ignore cleanup errors
+      // Ignore
     }
+
     voiceCaptureProcessor = null;
   }
 
@@ -1563,13 +2308,17 @@ function cleanupVoiceResources() {
     try {
       voiceCaptureSource.disconnect();
     } catch {
-      // Ignore cleanup errors
+      // Ignore
     }
+
     voiceCaptureSource = null;
   }
 
   if (voiceCaptureStream) {
-    voiceCaptureStream.getTracks().forEach((track) => track.stop());
+    voiceCaptureStream.getTracks().forEach(
+      (track) => track.stop()
+    );
+
     voiceCaptureStream = null;
   }
 
@@ -1579,230 +2328,375 @@ function cleanupVoiceResources() {
   }
 
   if (voiceSocket) {
-    try {
-      voiceSocket.onopen = null;
-      voiceSocket.onmessage = null;
-      voiceSocket.onerror = null;
-      voiceSocket.onclose = null;
-      if (
-        voiceSocket.readyState === WebSocket.OPEN ||
-        voiceSocket.readyState === WebSocket.CONNECTING
-      ) {
-        voiceSocket.close();
-      }
-    } catch {
-      // Ignore close errors
-    }
+    const socket = voiceSocket;
+
     voiceSocket = null;
+
+    socket.onopen = null;
+    socket.onmessage = null;
+    socket.onerror = null;
+    socket.onclose = null;
+
+    if (
+      socket.readyState === WebSocket.OPEN ||
+      socket.readyState === WebSocket.CONNECTING
+    ) {
+      socket.close();
+    }
   }
+
+  updateVoiceButtons();
 }
 
 function stopVoiceSession() {
   cleanupVoiceResources();
-  if (voiceOverlayEl) {
-    voiceOverlayEl.classList.add("hidden");
+
+  if (voiceOverlay) {
+    voiceOverlay.hidden = true;
+    voiceOverlay.classList.add("hidden");
   }
-  setVoiceOrbState("", "Listening...", "Speak naturally to AI Astra");
 }
 
 function toggleVoiceMute() {
   if (!voiceSessionActive) return;
+
   voiceMicMuted = !voiceMicMuted;
 
-  if (voiceMicToggleBtnEl) {
-    voiceMicToggleBtnEl.classList.toggle("muted", voiceMicMuted);
-    voiceMicToggleBtnEl.textContent = voiceMicMuted ? "🔇" : "🎤";
-    voiceMicToggleBtnEl.title = voiceMicMuted ? "Unmute microphone" : "Mute microphone";
+  if (voiceMuteBtn) {
+    voiceMuteBtn.classList.toggle(
+      "muted",
+      voiceMicMuted
+    );
   }
 
   if (voiceMicMuted) {
-    setVoiceOrbState("", "Microphone muted", "Tap mic button to unmute");
+    setVoiceState(
+      "",
+      "Microphone muted."
+    );
   } else {
-    setVoiceOrbState("listening", "Listening...", "Speak naturally to AI Astra");
+    setVoiceState(
+      "listening",
+      "Listening... Speak naturally to AI Astra."
+    );
   }
+
+  updateVoiceButtons();
 }
 
 // =====================================
-// EVENT LISTENERS & AUTH LIFECYCLE
+// ATTACHMENT EVENTS
 // =====================================
 
-if (menuBtn && sidebarEl) {
-  menuBtn.addEventListener("click", () => {
-    sidebarEl.classList.toggle("open");
-  });
-}
-
-document.addEventListener("click", (e) => {
-  if (
-    window.innerWidth <= 768 &&
-    sidebarEl &&
-    sidebarEl.classList.contains("open") &&
-    !sidebarEl.contains(e.target) &&
-    menuBtn &&
-    !menuBtn.contains(e.target)
-  ) {
-    sidebarEl.classList.remove("open");
+function closeAttachmentMenu() {
+  if (attachmentMenu) {
+    attachmentMenu.hidden = true;
   }
 
-  if (
-    userDropdown &&
-    !userDropdown.classList.contains("hidden") &&
-    !userDropdown.contains(e.target) &&
-    userMenuBtn &&
-    !userMenuBtn.contains(e.target)
-  ) {
-    userDropdown.classList.add("hidden");
-  }
-});
-
-if (newChatBtn) {
-  newChatBtn.addEventListener("click", () => {
-    startNewChat();
-    closeSidebarOnMobile();
-  });
+  attachBtn?.setAttribute(
+    "aria-expanded",
+    "false"
+  );
 }
 
-if (userMenuBtn && userDropdown) {
-  userMenuBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    userDropdown.classList.toggle("hidden");
-  });
+function openAttachmentMenu() {
+  if (!attachmentMenu) return;
+
+  attachmentMenu.hidden = !attachmentMenu.hidden;
+
+  attachBtn?.setAttribute(
+    "aria-expanded",
+    String(!attachmentMenu.hidden)
+  );
 }
 
-if (authActionBtn) {
-  authActionBtn.addEventListener("click", async () => {
-    if (userDropdown) {
-      userDropdown.classList.add("hidden");
-    }
-    if (currentUser) {
-      try {
-        await signOut(auth);
-      } catch (err) {
-        console.error("Sign out error:", err);
-      }
-    } else {
-      window.location.href = "auth.html";
-    }
-  });
-}
+function connectFileInput(input) {
+  if (!input) return;
 
-if (attachBtnEl && imageInputEl) {
-  attachBtnEl.addEventListener("click", () => {
-    if (isGenerating) return;
-    imageInputEl.click();
-  });
+  input.addEventListener("change", async (event) => {
+    const files = Array.from(
+      event.target.files || []
+    );
 
-  imageInputEl.addEventListener("change", async (e) => {
-    const files = Array.from(e.target.files || []);
     if (!files.length) return;
 
-    const availableSlots = MAX_ATTACHED_IMAGES - pendingImages.length;
+    const availableSlots =
+      MAX_ATTACHED_IMAGES - pendingImages.length;
+
     if (availableSlots <= 0) {
-      appendMessageToView({
-        role: "assistant",
-        text: `You can attach up to ${MAX_ATTACHED_IMAGES} images per message.`,
-      });
-      imageInputEl.value = "";
+      alert(
+        `You can attach up to ${MAX_ATTACHED_IMAGES} images.`
+      );
+
+      input.value = "";
       return;
     }
 
     for (const file of files.slice(0, availableSlots)) {
       try {
-        const prepared = await prepareImageFile(file);
-        pendingImages.push(prepared);
-      } catch (err) {
-        appendMessageToView({
-          role: "assistant",
-          text: `Image error: ${err.message || "Could not attach image."}`,
-        });
+        const image = await prepareImageFile(file);
+
+        pendingImages.push(image);
+      } catch (error) {
+        alert(error.message);
       }
     }
 
     renderAttachmentPreview();
+
     updateSendButtonState();
-    imageInputEl.value = "";
+
+    input.value = "";
   });
 }
 
-if (promptInputEl) {
-  promptInputEl.addEventListener("input", () => {
-    autoResizeTextarea();
-    updateSendButtonState();
-  });
+// =====================================
+// EVENT LISTENERS
+// =====================================
 
-  promptInputEl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      if (!sendBtnEl || !sendBtnEl.disabled) {
-        sendPrompt(promptInputEl.value);
-      }
-    }
-  });
-}
+// Sidebar
+sidebarToggleBtn?.addEventListener(
+  "click",
+  toggleSidebar
+);
 
-if (chatFormEl) {
-  chatFormEl.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!promptInputEl) return;
-    sendPrompt(promptInputEl.value);
-  });
-}
-
-document.querySelectorAll(".prompt-card").forEach((card) => {
-  card.addEventListener("click", () => {
-    const prompt = card.getAttribute("data-prompt") || "";
-    if (!prompt) return;
-    if (promptInputEl) {
-      promptInputEl.value = prompt;
-      autoResizeTextarea();
-      updateSendButtonState();
-    }
-    sendPrompt(prompt);
-  });
+newChatBtn?.addEventListener("click", () => {
+  startNewChat();
+  closeSidebarOnMobile();
 });
 
-if (voiceBtnEl) {
-  voiceBtnEl.addEventListener("click", () => {
-    startVoiceSession();
-  });
-}
+// Header authentication
+openSignInBtn?.addEventListener("click", () => {
+  openAuthModal("signup");
+});
 
-if (voiceCloseBtnEl) {
-  voiceCloseBtnEl.addEventListener("click", () => {
-    stopVoiceSession();
-  });
-}
+openLoginBtn?.addEventListener("click", () => {
+  openAuthModal("login");
+});
 
-if (voiceEndBtnEl) {
-  voiceEndBtnEl.addEventListener("click", () => {
-    stopVoiceSession();
-  });
-}
+// Authentication
+signUpBtn?.addEventListener(
+  "click",
+  handleSignUp
+);
 
-if (voiceMicToggleBtnEl) {
-  voiceMicToggleBtnEl.addEventListener("click", () => {
-    toggleVoiceMute();
-  });
-}
+authForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleLogin();
+});
 
+closeAuthBtn?.addEventListener(
+  "click",
+  closeAuthModal
+);
+
+logoutBtn?.addEventListener(
+  "click",
+  handleLogout
+);
+
+// Profile
+headerProfileBtn?.addEventListener(
+  "click",
+  openProfile
+);
+
+sidebarProfileBtn?.addEventListener(
+  "click",
+  openProfile
+);
+
+profileCloseBtn?.addEventListener(
+  "click",
+  closeProfile
+);
+
+profileLogoutBtn?.addEventListener(
+  "click",
+  handleLogout
+);
+
+openSettingsBtn?.addEventListener("click", () => {
+  if (profileStatus) {
+    profileStatus.textContent =
+      "Settings screen is not connected yet.";
+  }
+});
+
+// Attachment menu
+attachBtn?.addEventListener(
+  "click",
+  openAttachmentMenu
+);
+
+cameraOption?.addEventListener("click", () => {
+  closeAttachmentMenu();
+  cameraInput?.click();
+});
+
+photosOption?.addEventListener("click", () => {
+  closeAttachmentMenu();
+  photosInput?.click();
+});
+
+filesOption?.addEventListener("click", () => {
+  closeAttachmentMenu();
+  filesInput?.click();
+});
+
+connectFileInput(cameraInput);
+connectFileInput(photosInput);
+
+// Files picker: accept images only for AI image understanding.
+connectFileInput(filesInput);
+
+// Chat input
+userInput?.addEventListener("input", () => {
+  autoResizeTextarea();
+  updateSendButtonState();
+});
+
+userInput?.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey &&
+    !event.isComposing
+  ) {
+    event.preventDefault();
+
+    if (!isGenerating) {
+      sendPrompt(userInput.value);
+    }
+  }
+});
+
+// Chat form
+chatForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  sendPrompt(userInput?.value || "");
+});
+
+// Voice overlay
+openVoiceBtn?.addEventListener("click", () => {
+  if (voiceOverlay) {
+    voiceOverlay.hidden = false;
+    voiceOverlay.classList.remove("hidden");
+  }
+
+  setVoiceState(
+    "",
+    "Press Start to begin."
+  );
+
+  updateVoiceButtons();
+});
+
+voiceStartBtn?.addEventListener(
+  "click",
+  startVoiceSession
+);
+
+voiceCloseBtn?.addEventListener(
+  "click",
+  stopVoiceSession
+);
+
+voiceStopBtn?.addEventListener(
+  "click",
+  stopVoiceSession
+);
+
+voiceMuteBtn?.addEventListener(
+  "click",
+  toggleVoiceMute
+);
+
+// Close menus when clicking outside.
+document.addEventListener("click", (event) => {
+  if (
+    attachmentMenu &&
+    !attachmentMenu.hidden &&
+    !attachmentMenu.contains(event.target) &&
+    !attachBtn?.contains(event.target)
+  ) {
+    closeAttachmentMenu();
+  }
+
+  if (
+    window.innerWidth <= 768 &&
+    sidebarEl?.classList.contains("open") &&
+    !sidebarEl.contains(event.target) &&
+    !sidebarToggleBtn?.contains(event.target)
+  ) {
+    closeSidebarOnMobile();
+  }
+});
+
+// Close modals by clicking outside their boxes.
+authModal?.addEventListener("click", (event) => {
+  if (event.target === authModal) {
+    closeAuthModal();
+  }
+});
+
+profileModal?.addEventListener("click", (event) => {
+  if (event.target === profileModal) {
+    closeProfile();
+  }
+});
+
+// Keyboard shortcut
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeAttachmentMenu();
+    closeAuthModal();
+    closeProfile();
+  }
+});
+
+// Cleanup before leaving the page.
 window.addEventListener("beforeunload", () => {
   cleanupVoiceResources();
 });
 
+// =====================================
+// FIREBASE AUTH STATE
+// =====================================
+
 onAuthStateChanged(auth, (user) => {
   currentUser = user || null;
+
   updateAuthUI(currentUser);
+
+  unsubscribeUserHistory();
+
   currentChatId = createChatId();
   currentMessages = [];
+
   clearPendingImages();
+
   renderMessages([]);
+
   updateSendButtonState();
 
   if (currentUser) {
-    renderFirestoreHistorySidebar([]);
     subscribeUserHistory(currentUser.uid);
   } else {
-    unsubscribeUserHistory();
     renderGuestHistorySidebar();
   }
 });
+
+// =====================================
+// INITIALIZATION
+// =====================================
+
+createAttachmentPreview();
+
+renderGuestHistorySidebar();
+
+updateSendButtonState();
+
+updateVoiceButtons();
+
+console.log("AI Astra initialized successfully.");
