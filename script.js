@@ -501,115 +501,40 @@ function clearRenderedMessages() {
 }
 
 function createMessageElement(message) {
-  const isUser = message.role === "user";
+    const isUser = message.role === "user";
 
-  const row = document.createElement("div");
+    const row = document.createElement("div");
+    row.className = `message-row ${isUser ? "user" : "assistant"}`;
 
-  row.className =
-    `message-row ${isUser ? "user" : "assistant"}`;
+    const avatar = document.createElement("div");
+    avatar.className = "msg-avatar assistant";
 
-  const avatar = document.createElement("div");
-
-  avatar.className =
-    `msg-avatar ${isUser ? "user" : "assistant"}`;
-
-  avatar.textContent = isUser
-    ? getUserInitials(currentUser)
-    : "✦";
-
-  const bubble = document.createElement("div");
-
-  bubble.className = "msg-bubble";
-
-  const images = getMessageImages(message);
-
-  if (images.length) {
-    const gallery = document.createElement("div");
-
-    gallery.className = "msg-images";
-
-    images.forEach((image) => {
-      const img = document.createElement("img");
-
-      img.src = image.dataUrl;
-      img.alt = image.name;
-      img.className = "msg-image";
-      img.loading = "lazy";
-
-      gallery.appendChild(img);
-    });
-
-    bubble.appendChild(gallery);
-  }
-
-  if (message.text) {
-    const body = document.createElement("div");
-
-    body.className = "msg-text";
-
-    body.innerHTML = isUser
-      ? escapeHtml(message.text).replace(/\n/g, "<br>")
-      : formatMessageText(message.text);
-
-    bubble.appendChild(body);
-  }
-
-  if (
-    !isUser &&
-    Array.isArray(message.sources) &&
-    message.sources.length
-  ) {
-    const wrapper = document.createElement("div");
-
-    wrapper.className = "msg-sources";
-
-    const heading = document.createElement("div");
-
-    heading.className = "msg-sources-title";
-    heading.textContent = "Sources";
-
-    const list = document.createElement("div");
-
-    list.className = "msg-sources-list";
-
-    message.sources.forEach((source, index) => {
-      const safeUrl = sanitizeHttpUrl(source?.url);
-
-      if (!safeUrl) return;
-
-      const link = document.createElement("a");
-
-      link.href = safeUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.className = "source-chip";
-
-      link.textContent =
-        `${index + 1}. ${source.title || safeUrl}`;
-
-      list.appendChild(link);
-    });
-
-    if (list.childElementCount) {
-      wrapper.append(heading, list);
-      bubble.appendChild(wrapper);
+    if (!isUser) {
+        const logo = document.createElement("img");
+        logo.src = "./chatbot-logo.png?v=2";
+        logo.alt = "AI Astra";
+        avatar.appendChild(logo);
     }
-  }
 
-  if (!isUser && message.metaNotice) {
-    const notice = document.createElement("div");
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
 
-    notice.className = "msg-notice";
-    notice.textContent = message.metaNotice;
+    if (isUser) {
+        bubble.textContent = message.content || "";
+    } else {
+        bubble.innerHTML = DOMPurify.sanitize(
+            marked.parse(message.content || "")
+        );
+    }
 
-    bubble.appendChild(notice);
-  }
+    if (isUser) {
+        row.appendChild(bubble);
+    } else {
+        row.append(avatar, bubble);
+    }
 
-  row.append(avatar, bubble);
-
-  return row;
+    return row;
 }
-
 function renderMessages(messages) {
   clearRenderedMessages();
 
@@ -686,11 +611,12 @@ function removeTypingIndicator() {
 }
 
 function scrollToBottom() {
-  if (!messagesEl) return;
+    if (!messagesEl) return;
 
-  messagesEl.scrollTop = messagesEl.scrollHeight;
+    requestAnimationFrame(() => {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
 }
-
 // =====================================
 // AUTHENTICATION UI
 // =====================================
