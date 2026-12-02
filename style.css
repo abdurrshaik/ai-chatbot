@@ -155,21 +155,33 @@ body {
 }
 
 .chat-history-delete {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
+    display: flex;
+    flex: 0 0 30px;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+    margin-left: auto;
     padding: 0;
+
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     background: transparent;
-    color: #aaaaaa;
-    font-size: 18px;
+    color: #9ca3af;
+
+    font-family: Arial, sans-serif;
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1;
+
     cursor: pointer;
+    transition: background 0.2s, color 0.2s;
 }
 
 .chat-history-delete:hover {
-    background: #45464e;
-    color: white;
+    background: #343541;
+    color: #ffffff;
 }
 
 /* =========================================
