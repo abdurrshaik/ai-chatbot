@@ -715,58 +715,59 @@ function showTypingIndicator() {
 function updateAuthUI(user) {
   const signedIn = Boolean(user);
 
-  if (openSignInBtn) {
-    openSignInBtn.hidden = signedIn;
-  }
+  if (openSignInBtn) openSignInBtn.hidden = signedIn;
+  if (openLoginBtn) openLoginBtn.hidden = signedIn;
 
-  if (openLoginBtn) {
-    openLoginBtn.hidden = signedIn;
-  }
-
-  if (headerProfileBtn) {
-    headerProfileBtn.hidden = !signedIn;
-  }
-
-  if (sidebarProfileBtn) {
-    sidebarProfileBtn.hidden = !signedIn;
-  }
+  if (headerProfileBtn) headerProfileBtn.hidden = !signedIn;
+  if (sidebarProfileBtn) sidebarProfileBtn.hidden = !signedIn;
 
   if (user) {
     const initials = getUserInitials(user);
+    const displayName = user.displayName || "AI Astra User";
+    const email = user.email || "";
 
+    // Header and sidebar avatars
     headerProfileBtn?.querySelector(".profile-avatar") &&
-      (headerProfileBtn.querySelector(".profile-avatar").textContent =
-        initials);
+      (headerProfileBtn.querySelector(".profile-avatar").textContent = initials);
 
     sidebarProfileBtn?.querySelector(".profile-avatar") &&
-      (sidebarProfileBtn.querySelector(".profile-avatar").textContent =
-        initials);
+      (sidebarProfileBtn.querySelector(".profile-avatar").textContent = initials);
 
-    if (profileAvatar) {
-      profileAvatar.textContent = initials;
+    // Settings account row
+    if (settingsAccountName) {
+      settingsAccountName.textContent = displayName;
     }
 
-    if (profileName) {
-      profileName.textContent =
-        user.displayName || "AI Astra User";
+    if (settingsAccountEmail) {
+      settingsAccountEmail.textContent = email;
     }
 
-    if (profileEmail) {
-      profileEmail.textContent = user.email || "";
+    // Account Profile screen
+    if (accountProfileAvatar) {
+      accountProfileAvatar.textContent = initials;
     }
 
+    if (accountProfileName) {
+      accountProfileName.textContent = displayName;
+    }
+
+    if (accountProfileEmail) {
+      accountProfileEmail.textContent = email;
+    }
+
+    // Keep existing authentication UI working
     if (authUserEmail) {
-      authUserEmail.textContent = user.email || "";
+      authUserEmail.textContent = email;
     }
 
     if (loggedOutView) loggedOutView.hidden = true;
     if (loggedInView) loggedInView.hidden = false;
+
   } else {
     if (loggedOutView) loggedOutView.hidden = false;
     if (loggedInView) loggedInView.hidden = true;
   }
 }
-
 function openAuthModal(mode = "login") {
   if (!authModal) return;
 
