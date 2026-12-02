@@ -208,24 +208,28 @@ function getUserInitials(user) {
 // GEMINI CHAT TITLE GENERATION
 // =====================================
 
-async function generateChatTitle(userMessage, assistantMessage) {
-  const userText =
-    userMessage.text?.trim() || "User shared an image.";
+async function generateChatTitle(messages) {
+  const conversation = messages
+    .slice(-16)
+    .map((message) => {
+      const role =
+        message.role === "user" ? "User" : "AI Astra";
 
-  const assistantText =
-    assistantMessage.text?.trim().slice(0, 800) || "";
+      const text =
+        message.text?.trim() ||
+        (message.role === "user"
+          ? "User shared an image."
+          : "");
 
-  const conversation = `
-User: ${userText}
-
-AI Astra: ${assistantText}
-`;
+      return `${role}: ${text.slice(0, 800)}`;
+    })
+    .join("\n\n");
 
   const controller = new AbortController();
 
   const timeoutId = setTimeout(
     () => controller.abort(),
-    10000
+    25000
   );
 
   try {
@@ -234,9 +238,7 @@ AI Astra: ${assistantText}
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        conversation,
-      }),
+      body: JSON.stringify({ conversation }),
       signal: controller.signal,
     });
 
@@ -953,6 +955,10 @@ function saveGuestMessagePair(
 
     chats.unshift(existing);
   }
+  // Update title when Gemini generates a new one.
+if (generatedTitle) {
+  existing.title = generatedTitle;
+}
 
   existing.messages.push(
     {
@@ -1220,18 +1226,21 @@ async function saveFirestoreMessagePair(
   let oldMessages = [];
 
   let title =
-    generatedTitle ||
-    createFallbackChatTitle(userMessage);
+  generatedTitle ||
+  createFallbackChatTitle(userMessage);
 
-  if (snapshot.exists()) {
-    const data = snapshot.data();
+if (snapshot.exists()) {
+  const data = snapshot.data();
 
-    oldMessages = Array.isArray(data.messages)
-      ? data.messages
-      : [];
+  oldMessages = Array.isArray(data.messages)
+    ? data.messages
+    : [];
 
+  // Keep the old title if Gemini did not generate a new one.
+  if (!generatedTitle) {
     title = data.title || title;
   }
+}
 
   const updatedMessages = [
     ...oldMessages,
@@ -1642,36 +1651,28 @@ appendMessageToView(assistantMessage);
 // GENERATE TITLE FOR NEW CONVERSATIONS
 // =====================================
 
+// =====================================
+// GENERATE AND UPDATE CHAT TITLE
+// =====================================
+
 let generatedTitle = null;
 
-// A new conversation has exactly two messages:
-// 1. First user message
-// 2. First AI Astra response
+try {
+  // Send the complete conversation to Gemini.
+  generatedTitle = await generateChatTitle(
+    currentMessages
+  );
 
-const isFirstExchange =
-  currentMessages.length === 2;
+  console.log(
+    "Gemini generated/updated chat title:",
+    generatedTitle
+  );
 
-if (isFirstExchange) {
-  try {
-    generatedTitle = await generateChatTitle(
-      userMessage,
-      assistantMessage
-    );
-
-    console.log(
-      "Gemini generated chat title:",
-      generatedTitle
-    );
-
-  } catch (error) {
-    console.warn(
-      "Gemini title generation failed. Using fallback title:",
-      error
-    );
-
-    generatedTitle =
-      createFallbackChatTitle(userMessage);
-  }
+} catch (error) {
+  console.warn(
+    "Gemini title generation failed:",
+    error
+  );
 }
 
 // =====================================
