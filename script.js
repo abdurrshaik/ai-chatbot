@@ -510,17 +510,7 @@ function createMessageElement(message) {
     const messageText = message.text || message.content || "";
 
     // AI Astra logo for assistant messages
-    if (!isUser) {
-        const avatar = document.createElement("div");
-        avatar.className = "msg-avatar assistant";
-
-        const logo = document.createElement("img");
-        logo.src = "./chatbot-logo.png?v=2";
-        logo.alt = "AI Astra";
-
-        avatar.appendChild(logo);
-        row.appendChild(avatar);
-    }
+    
 
     // Message bubble
     const bubble = document.createElement("div");
@@ -583,41 +573,29 @@ function removeTypingIndicator() {
 }
 
 function showTypingIndicator() {
-  removeTypingIndicator();
+    removeTypingIndicator();
 
-  setWelcomeVisibility(false);
+    setWelcomeVisibility(false);
 
-  const row = document.createElement("div");
+    const row = document.createElement("div");
+    row.className = "message-row assistant typing-row";
+    row.id = "typingIndicator";
 
-  row.className = "message-row assistant typing-row";
-  row.id = "typingIndicator";
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
 
-  // AI Astra logo
-  const avatar = document.createElement("div");
-  avatar.className = "msg-avatar assistant";
+    bubble.innerHTML = `
+        <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    `;
 
-  const logo = document.createElement("img");
-  logo.src = "./chatbot-logo.png?v=2";
-  logo.alt = "AI Astra";
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
 
-  avatar.appendChild(logo);
-
-  // Typing animation
-  const bubble = document.createElement("div");
-  bubble.className = "msg-bubble";
-
-  bubble.innerHTML = `
-    <div class="typing-dots">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-  `;
-
-  row.append(avatar, bubble);
-  messagesEl.appendChild(row);
-
-  scrollToBottom();
+    scrollToBottom();
 }
 // =====================================
 // AUTHENTICATION UI
