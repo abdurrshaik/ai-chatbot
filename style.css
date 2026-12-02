@@ -2366,3 +2366,50 @@ body {
         opacity: 1;
     }
 }
+
+/* AI ASTRA - THREE BLUE THINKING DOTS */
+
+.typing-row .msg-bubble {
+    display: flex !important;
+    align-items: center;
+    min-height: 42px;
+    padding: 10px 16px;
+    background: #151821;
+    border: 1px solid #292e3a;
+    border-radius: 18px;
+}
+
+.typing-dots {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+}
+
+.typing-dots span {
+    width: 7px;
+    height: 7px;
+    display: block;
+    border-radius: 50%;
+    background: #3b82f6;
+    animation: astraThinking 0.9s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes astraThinking {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    30% {
+        transform: translateY(-8px);
+        opacity: 1;
+    }
+}
