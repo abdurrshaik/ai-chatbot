@@ -1923,3 +1923,187 @@ body {
         padding: 12px 15px;
     }
 }
+
+/* =========================================
+   AI ASTRA — FINAL MOBILE LAYOUT
+   ========================================= */
+
+@media screen and (max-width: 768px) {
+
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    .app {
+        position: relative;
+        display: flex;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Main chat layout */
+
+    .main {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Header stays in place */
+
+    .header {
+        position: relative;
+        flex: 0 0 auto;
+        z-index: 5;
+        padding: 10px 12px;
+    }
+
+    /* Only the messages area scrolls */
+
+    .messages {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 16px 10px;
+    }
+
+    /* Composer stays at the bottom of the app */
+
+    .input-area {
+        position: relative;
+        flex: 0 0 auto;
+        width: 100%;
+        z-index: 20;
+        padding: 8px 10px;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+        background: var(--astra-bg, #0b0d12);
+    }
+
+    .chat-form,
+    #chatForm {
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: nowrap;
+        gap: 7px;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 8px;
+        box-sizing: border-box;
+    }
+
+    #userInput,
+    .chat-input {
+        flex: 1 1 auto;
+        width: 0;
+        min-width: 0;
+        min-height: 46px;
+        max-height: 120px;
+        font-size: 16px;
+    }
+
+    .attachment-wrapper {
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+    }
+
+    #attachBtn,
+    .attach-button {
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+    }
+
+    .send-button,
+    #chatForm button[type="submit"] {
+        flex: 0 0 42px;
+        min-width: 42px;
+        min-height: 42px;
+        padding: 0;
+    }
+
+    .attachment-preview {
+        padding: 6px 10px;
+    }
+
+    .disclaimer {
+        margin: 6px 0 0;
+        text-align: center;
+        font-size: 11px;
+    }
+
+    /* Mobile sidebar */
+
+    .app:not(.sidebar-visible) .sidebar {
+        display: none !important;
+    }
+
+    .app.sidebar-visible .sidebar {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        padding: 20px 16px;
+        padding-top: max(20px, env(safe-area-inset-top));
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+        overflow-y: auto;
+        background: #000;
+        visibility: visible;
+        transform: none;
+    }
+
+    .app.sidebar-visible .main {
+        display: none !important;
+    }
+
+    .sidebar-close {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        align-self: flex-end;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        margin: 0 0 12px auto;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        color: white;
+        font-size: 32px;
+    }
+
+    .sidebar .new-chat,
+    .sidebar #newChatBtn {
+        min-height: 54px;
+        border-radius: 30px;
+        background: #171717;
+    }
+
+    /* Images */
+
+    #messages img {
+        max-width: 220px;
+        max-height: 220px;
+    }
+}
