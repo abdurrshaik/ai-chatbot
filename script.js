@@ -939,8 +939,8 @@ async function handleLogout() {
   } catch (error) {
     console.error("Logout error:", error);
 
-    if (profileStatus) {
-      profileStatus.textContent =
+    if (accountProfileStatus) {
+      accountProfileStatus.textContent =
         "Could not log out. Please try again.";
     }
   }
