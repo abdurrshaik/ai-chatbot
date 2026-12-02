@@ -580,11 +580,18 @@ function showTypingIndicator() {
   row.className = "message-row assistant typing-row";
   row.id = "typingIndicator";
 
+  // AI Astra logo
   const avatar = document.createElement("div");
 
   avatar.className = "msg-avatar assistant";
-  avatar.textContent = "✦";
 
+  const logo = document.createElement("img");
+  logo.src = "./chatbot-logo.png?v=2";
+  logo.alt = "AI Astra";
+
+  avatar.appendChild(logo);
+
+  // Typing animation
   const bubble = document.createElement("div");
 
   bubble.className = "msg-bubble";
@@ -602,20 +609,6 @@ function showTypingIndicator() {
   messagesEl.appendChild(row);
 
   scrollToBottom();
-}
-
-function removeTypingIndicator() {
-  document
-    .getElementById("typingIndicator")
-    ?.remove();
-}
-
-function scrollToBottom() {
-    if (!messagesEl) return;
-
-    requestAnimationFrame(() => {
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-    });
 }
 // =====================================
 // AUTHENTICATION UI
