@@ -2704,3 +2704,12 @@ updateVoiceButtons();
   console.log("AI Astra: Mobile keyboard handling initialized.");
 })();
 console.log("AI Astra initialized successfully.");
+
+// Scroll chat messages to the bottom
+function scrollToBottom() {
+    if (!messagesEl) return;
+
+    requestAnimationFrame(() => {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+}
