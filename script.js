@@ -1121,24 +1121,30 @@ function renderFirestoreHistorySidebar(chats) {
     item.className =
       `history-item${chat.id === currentChatId ? " active" : ""}`;
 
+    // Chat title button
     const titleBtn = document.createElement("button");
 
     titleBtn.type = "button";
     titleBtn.className = "history-title-btn";
-    titleBtn.textContent = chat.title;
+    titleBtn.textContent = chat.title || "New chat";
 
     titleBtn.addEventListener("click", async () => {
       await selectFirestoreChat(chat.id);
       closeSidebarOnMobile();
     });
 
+    // Delete X button
     const deleteBtn = document.createElement("button");
 
     deleteBtn.type = "button";
     deleteBtn.className = "history-delete-btn";
-    deleteBtn.textContent = "🗑";
+    deleteBtn.textContent = "×";
+    deleteBtn.title = "Delete chat";
+    deleteBtn.setAttribute("aria-label", "Delete chat");
 
-    deleteBtn.addEventListener("click", async () => {
+    deleteBtn.addEventListener("click", async (event) => {
+      event.stopPropagation();
+
       await deleteFirestoreChat(chat.id);
     });
 
