@@ -2948,10 +2948,11 @@ onAuthStateChanged(auth, (user) => {
   updateSendButtonState();
 
   if (currentUser) {
-    subscribeUserHistory(currentUser.uid);
-  } else {
-    renderGuestHistorySidebar();
-  }
+   loadUserProfile();
+   subscribeUserHistory(currentUser.uid);
+} else {
+  renderGuestHistorySidebar();
+}
 });
 
 // =====================================
