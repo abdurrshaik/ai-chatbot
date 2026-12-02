@@ -573,6 +573,15 @@ function appendMessageToView(message) {
   scrollToBottom();
 }
 
+// Remove the existing AI Astra thinking indicator
+function removeTypingIndicator() {
+    const indicator = document.getElementById("typingIndicator");
+
+    if (indicator) {
+        indicator.remove();
+    }
+}
+
 function showTypingIndicator() {
   removeTypingIndicator();
 
