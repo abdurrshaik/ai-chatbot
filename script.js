@@ -1016,7 +1016,7 @@ function renderGuestHistorySidebar() {
 
     deleteBtn.type = "button";
     deleteBtn.className = "history-delete-btn";
-    deleteBtn.textContent = "🗑";
+    deleteBtn.textContent = "×";
     deleteBtn.title = "Delete chat";
 
     deleteBtn.addEventListener("click", (event) => {
