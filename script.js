@@ -89,6 +89,43 @@ const profileStatus = document.getElementById("profileStatus");
 const openSettingsBtn = document.getElementById("openSettingsBtn");
 const profileLogoutBtn = document.getElementById("profileLogoutBtn");
 
+// New Settings and Account Profile screens
+const settingsModal = document.getElementById("settingsModal");
+const settingsBackBtn = document.getElementById("settingsBackBtn");
+const settingsAccountBtn = document.getElementById("settingsAccountBtn");
+const settingsAccountName = document.getElementById("settingsAccountName");
+const settingsAccountEmail = document.getElementById("settingsAccountEmail");
+
+const accountProfileModal = document.getElementById("accountProfileModal");
+const accountProfileBackBtn = document.getElementById("accountProfileBackBtn");
+const accountProfileAvatar = document.getElementById("accountProfileAvatar");
+const accountProfileName = document.getElementById("accountProfileName");
+const accountProfileEmail = document.getElementById("accountProfileEmail");
+const accountProfilePhone = document.getElementById("accountProfilePhone");
+const accountProfileAge = document.getElementById("accountProfileAge");
+const accountProfileLogoutBtn = document.getElementById("accountProfileLogoutBtn");
+const accountProfileStatus = document.getElementById("accountProfileStatus");
+
+const editProfilePhotoBtn = document.getElementById("editProfilePhotoBtn");
+const profilePhotoInput = document.getElementById("profilePhotoInput");
+const editAgeBtn = document.getElementById("editAgeBtn");
+const editPhoneBtn = document.getElementById("editPhoneBtn");
+
+const switchAccountModal = document.getElementById("switchAccountModal");
+const switchAccountBackBtn = document.getElementById("switchAccountBackBtn");
+const switchAccountList = document.getElementById("switchAccountList");
+
+const settingsSubpage = document.getElementById("settingsSubpage");
+const settingsSubpageBackBtn = document.getElementById("settingsSubpageBackBtn");
+const settingsSubpageTitle = document.getElementById("settingsSubpageTitle");
+const settingsSubpageContent = document.getElementById("settingsSubpageContent");
+
+const settingsInfoBtn = document.getElementById("settingsInfoBtn");
+const settingsInfoMenu = document.getElementById("settingsInfoMenu");
+const switchAccountBtn = document.getElementById("switchAccountBtn");
+const customizeAstraBtn = document.getElementById("customizeAstraBtn");
+const settingsSearchInput = document.getElementById("settingsSearchInput");
+
 // Chat
 const messagesEl = document.getElementById("messages");
 const welcomeEl = document.getElementById("welcome");
@@ -763,23 +800,58 @@ function closeAuthModal() {
   if (authModal) authModal.hidden = true;
 }
 
+// =====================================
+// SETTINGS SCREEN NAVIGATION
+// =====================================
+
+let activeSettingsScreen = "none";
+
+function hideAllSettingsScreens() {
+  if (settingsModal) settingsModal.hidden = true;
+  if (accountProfileModal) accountProfileModal.hidden = true;
+  if (switchAccountModal) switchAccountModal.hidden = true;
+  if (settingsSubpage) settingsSubpage.hidden = true;
+}
+
 function openProfile() {
   if (!currentUser) {
     openAuthModal("login");
     return;
   }
 
-  if (profileModal) {
-    profileModal.hidden = false;
+  hideAllSettingsScreens();
+
+  if (settingsModal) {
+    settingsModal.hidden = false;
   }
 
+  activeSettingsScreen = "settings";
   closeSidebarOnMobile();
 }
 
-function closeProfile() {
-  if (profileModal) {
-    profileModal.hidden = true;
+function openAccountProfile() {
+  hideAllSettingsScreens();
+
+  if (accountProfileModal) {
+    accountProfileModal.hidden = false;
   }
+
+  activeSettingsScreen = "account";
+}
+
+function closeProfile() {
+  hideAllSettingsScreens();
+  activeSettingsScreen = "none";
+}
+
+function goBackToSettings() {
+  hideAllSettingsScreens();
+
+  if (settingsModal) {
+    settingsModal.hidden = false;
+  }
+
+  activeSettingsScreen = "settings";
 }
 
 async function handleSignUp() {
