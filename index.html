@@ -193,55 +193,294 @@
 
         </div>
 
-        <!-- Profile Screen -->
-        <div class="auth-modal" id="profileModal" hidden>
+        <!-- =====================================
+     SETTINGS SCREEN
+===================================== -->
 
-            <div
-                class="auth-box profile-box"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="profileTitle"
-            >
+<div class="settings-screen" id="settingsModal" hidden>
 
-                <!-- Close Button -->
-                <button
-                    type="button"
-                    class="auth-close"
-                    id="profileCloseBtn"
-                    aria-label="Close profile"
-                >×</button>
+    <div class="settings-header">
 
-                <h2 id="profileTitle">Your Profile</h2>
+        <button type="button" id="settingsBackBtn" aria-label="Back">
+            ←
+        </button>
 
-                <!-- Profile Avatar -->
-                <div class="profile-avatar-large" id="profileAvatar">
-                    👤
-                </div>
+        <h2>Settings</h2>
 
-                <!-- User Information -->
-                <p id="profileName">Your Name</p>
-                <p id="profileEmail"></p>
+        <button type="button" id="settingsInfoBtn" aria-label="Information">
+            ⓘ
+        </button>
 
-                <!-- Profile Actions -->
-                <button
-                    type="button"
-                    class="auth-login-btn"
-                    id="openSettingsBtn"
-                >Settings</button>
+    </div>
 
-                <button
-                    type="button"
-                    class="auth-create-btn"
-                    id="profileLogoutBtn"
-                >Log Out</button>
+    <div class="settings-content">
 
-                <!-- Profile Status -->
-                <p id="profileStatus" role="status" aria-live="polite"></p>
+        <!-- Account Section -->
+        <div class="settings-group">
 
-            </div>
+            <button type="button" class="settings-row account-row" id="settingsAccountBtn">
+
+                <span class="settings-icon account-small-avatar" id="settingsAvatar">
+                    AS
+                </span>
+
+                <span class="settings-row-content">
+                    <span>Account</span>
+                    <small id="settingsAccountName">Your Name</small>
+                </span>
+
+                <span class="settings-arrow">›</span>
+
+            </button>
+
+            <button type="button" class="settings-row" id="switchAccountBtn">
+                <span class="settings-icon">⟳</span>
+                <span class="settings-row-content">Switch account</span>
+                <span class="settings-arrow">›</span>
+            </button>
 
         </div>
 
+        <!-- Customize -->
+        <div class="settings-group">
+
+            <button type="button" class="settings-row customize-row" id="customizeAstraBtn">
+
+                <span class="settings-icon">♙</span>
+
+                <span class="settings-row-content">
+                    <span>Customize AI Astra</span>
+                    <small>Personalize your AI Astra experience</small>
+                </span>
+
+                <span class="settings-arrow">›</span>
+
+            </button>
+
+        </div>
+
+        <!-- Main Settings -->
+        <div class="settings-group">
+
+            <button type="button" class="settings-row" data-settings-item="General">
+                <span class="settings-icon">⚙</span>
+                <span class="settings-row-content">General</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-settings-item="Usage and limits">
+                <span class="settings-icon">▣</span>
+                <span class="settings-row-content">Usage and limits</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-settings-item="Notifications">
+                <span class="settings-icon">♧</span>
+                <span class="settings-row-content">Notifications</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-settings-item="Voice">
+                <span class="settings-icon">〽</span>
+                <span class="settings-row-content">Voice</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-settings-item="Safety">
+                <span class="settings-icon">◇</span>
+                <span class="settings-row-content">Safety</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-settings-item="Security and login">
+                <span class="settings-icon">♙</span>
+                <span class="settings-row-content">Security and login</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-settings-item="Storage">
+                <span class="settings-icon">▱</span>
+                <span class="settings-row-content">Storage</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-settings-item="Privacy center">
+                <span class="settings-icon">⬡</span>
+                <span class="settings-row-content">Privacy center</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-settings-item="History and data">
+                <span class="settings-icon">▤</span>
+                <span class="settings-row-content">History and data</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+        </div>
+
+        <!-- Search Settings -->
+        <div class="settings-search">
+
+            <span>⌕</span>
+
+            <input
+                type="search"
+                id="settingsSearchInput"
+                placeholder="Search settings"
+            >
+
+        </div>
+
+    </div>
+
+    <!-- Information Menu -->
+    <div class="settings-info-menu" id="settingsInfoMenu" hidden>
+
+        <button type="button" data-info-item="Report app issue">
+            ⚑ &nbsp; Report app issue
+        </button>
+
+        <button type="button" data-info-item="Help center">
+            ? &nbsp; Help center
+        </button>
+
+        <button type="button" data-info-item="Terms of use">
+            ▤ &nbsp; Terms of use
+        </button>
+
+        <button type="button" data-info-item="Privacy policy">
+            ♙ &nbsp; Privacy policy
+        </button>
+
+        <button type="button" data-info-item="Licenses">
+            ▣ &nbsp; Licenses
+        </button>
+
+        <button type="button" data-info-item="About AI Astra">
+            ✦ &nbsp; About AI Astra
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================
+     ACCOUNT PROFILE SCREEN
+===================================== -->
+
+<div class="account-profile-screen" id="accountProfileModal" hidden>
+
+    <div class="account-profile-header">
+
+        <button type="button" id="accountProfileBackBtn" aria-label="Back">
+            ←
+        </button>
+
+    </div>
+
+    <div class="account-profile-content">
+
+        <!-- Profile Picture -->
+        <div class="account-avatar-wrapper">
+
+            <div class="account-profile-avatar" id="accountProfileAvatar">
+                AS
+            </div>
+
+            <button
+                type="button"
+                id="editProfilePhotoBtn"
+                aria-label="Edit profile picture"
+            >
+                ✎
+            </button>
+
+        </div>
+
+        <!-- Name -->
+        <h2 id="accountProfileName">Your Name</h2>
+
+        <!-- Account Information -->
+        <div class="account-details-group">
+
+            <div class="account-detail-row">
+                <span class="account-detail-icon">◎</span>
+                <span>Email</span>
+                <span id="accountProfileEmail">Not available</span>
+            </div>
+
+            <div class="account-detail-row">
+                <span class="account-detail-icon">☎</span>
+                <span>Phone number</span>
+                <span id="accountProfilePhone">Not added</span>
+            </div>
+
+            <button type="button" class="account-detail-row" id="editAgeBtn">
+                <span class="account-detail-icon">♙</span>
+                <span>Age</span>
+                <span id="accountProfileAge">Not set</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+        </div>
+
+        <!-- Log Out -->
+        <button type="button" id="accountProfileLogoutBtn">
+            ⇥ &nbsp; Log out
+        </button>
+
+        <p id="accountProfileStatus" role="status" aria-live="polite"></p>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================
+     SWITCH ACCOUNT SCREEN
+===================================== -->
+
+<div class="switch-account-screen" id="switchAccountModal" hidden>
+
+    <div class="settings-header">
+
+        <button type="button" id="switchAccountBackBtn" aria-label="Back">
+            ←
+        </button>
+
+        <h2>Switch account</h2>
+
+        <span></span>
+
+    </div>
+
+    <div id="switchAccountList"></div>
+
+</div>
+
+
+<!-- =====================================
+     SETTINGS SUBPAGE
+===================================== -->
+
+<div class="settings-subpage" id="settingsSubpage" hidden>
+
+    <div class="settings-header">
+
+        <button type="button" id="settingsSubpageBackBtn" aria-label="Back">
+            ←
+        </button>
+
+        <h2 id="settingsSubpageTitle">Settings</h2>
+
+        <span></span>
+
+    </div>
+
+    <div id="settingsSubpageContent"></div>
+
+</div>
         <!-- Messages -->
         <section class="messages" id="messages">
 
