@@ -506,10 +506,10 @@ function createMessageElement(message) {
     const row = document.createElement("div");
     row.className = `message-row ${isUser ? "user" : "assistant"}`;
 
-    // Read either text or content
-    const messageText = message.text ?? message.content ?? "";
+    // Your sendPrompt() uses message.text
+    const messageText = message.text || message.content || "";
 
-    // AI Astra logo
+    // AI Astra logo for assistant messages
     if (!isUser) {
         const avatar = document.createElement("div");
         avatar.className = "msg-avatar assistant";
