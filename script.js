@@ -594,7 +594,6 @@ function showTypingIndicator() {
 
   // AI Astra logo
   const avatar = document.createElement("div");
-
   avatar.className = "msg-avatar assistant";
 
   const logo = document.createElement("img");
@@ -605,7 +604,6 @@ function showTypingIndicator() {
 
   // Typing animation
   const bubble = document.createElement("div");
-
   bubble.className = "msg-bubble";
 
   bubble.innerHTML = `
@@ -617,7 +615,6 @@ function showTypingIndicator() {
   `;
 
   row.append(avatar, bubble);
-
   messagesEl.appendChild(row);
 
   scrollToBottom();
