@@ -1327,6 +1327,16 @@ function closeSidebarOnMobile() {
       "aria-expanded",
       "false"
     );
+
+    // Remove the sidebar history entry when
+    // the sidebar is closed using its close button.
+    if (history.state?.aiAstraMobile === "sidebar") {
+      history.replaceState(
+        { aiAstraMobile: "base" },
+        "",
+        location.href
+      );
+    }
   }
 }
 
@@ -1337,16 +1347,134 @@ function toggleSidebar() {
     sidebarEl.classList.contains("open") ||
     sidebarEl.classList.contains("sidebar-open");
 
-  sidebarEl.classList.toggle("open", !isOpen);
-  sidebarEl.classList.toggle("sidebar-open", !isOpen);
+  const shouldOpen = !isOpen;
 
-  appEl?.classList.toggle("sidebar-visible", !isOpen);
+  sidebarEl.classList.toggle("open", shouldOpen);
+  sidebarEl.classList.toggle("sidebar-open", shouldOpen);
+
+  appEl?.classList.toggle(
+    "sidebar-visible",
+    shouldOpen
+  );
 
   sidebarToggleBtn?.setAttribute(
     "aria-expanded",
-    String(!isOpen)
+    String(shouldOpen)
   );
+
+  // Add a browser history entry only on mobile.
+  if (window.innerWidth <= 768) {
+    if (shouldOpen) {
+      history.pushState(
+        { aiAstraMobile: "sidebar" },
+        "",
+        location.href
+      );
+    } else if (
+      history.state?.aiAstraMobile === "sidebar"
+    ) {
+      history.replaceState(
+        { aiAstraMobile: "base" },
+        "",
+        location.href
+      );
+    }
+  }
 }
+
+// =====================================
+// MOBILE PHONE BACK BUTTON
+// =====================================
+
+let backPressTimer = null;
+let backToastTimer = null;
+
+function showBackExitMessage() {
+  let toast = document.getElementById(
+    "backExitToast"
+  );
+
+  if (!toast) {
+    toast = document.createElement("div");
+
+    toast.id = "backExitToast";
+    toast.textContent = "Press back again to exit";
+
+    Object.assign(toast.style, {
+      position: "fixed",
+      bottom: "30px",
+      left: "50%",
+      transform: "translateX(-50%)",
+      background: "#252525",
+      color: "#ffffff",
+      padding: "13px 22px",
+      borderRadius: "30px",
+      fontSize: "14px",
+      zIndex: "99999",
+      whiteSpace: "nowrap",
+      boxShadow: "0 4px 15px rgba(0,0,0,0.3)",
+      opacity: "0",
+      transition: "opacity 0.2s ease",
+      pointerEvents: "none"
+    });
+
+    document.body.appendChild(toast);
+  }
+
+  toast.style.opacity = "1";
+
+  clearTimeout(backToastTimer);
+
+  backToastTimer = setTimeout(() => {
+    toast.style.opacity = "0";
+  }, 1800);
+}
+
+// Keep a history entry so the first Back press
+// can be handled without leaving AI Astra.
+history.pushState(
+  { aiAstraMobile: "base" },
+  "",
+  location.href
+);
+
+window.addEventListener("popstate", () => {
+
+  // 1. Close the sidebar first.
+  if (
+    window.innerWidth <= 768 &&
+    (
+      sidebarEl?.classList.contains("open") ||
+      sidebarEl?.classList.contains("sidebar-open")
+    )
+  ) {
+    closeSidebarOnMobile();
+    return;
+  }
+
+  // 2. First Back press: show exit message.
+  if (!backPressTimer) {
+    showBackExitMessage();
+
+    backPressTimer = setTimeout(() => {
+      backPressTimer = null;
+    }, 2000);
+
+    // Restore the history entry.
+    history.pushState(
+      { aiAstraMobile: "base" },
+      "",
+      location.href
+    );
+
+    return;
+  }
+
+  // 3. Second Back press within 2 seconds:
+  // allow normal browser/PWA navigation.
+  clearTimeout(backPressTimer);
+  backPressTimer = null;
+});
 
 // =====================================
 // DATE AND TIME
