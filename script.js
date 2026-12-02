@@ -5,6 +5,7 @@ import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut,
+  updateProfile,
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 
 import {
@@ -2721,78 +2722,60 @@ logoutBtn?.addEventListener(
   handleLogout
 );
 
-// Profile
-headerProfileBtn?.addEventListener(
-  "click",
-  openProfile
-);
+// =====================================
+// SETTINGS AND PROFILE EVENTS
+// =====================================
 
-sidebarProfileBtn?.addEventListener(
-  "click",
-  openProfile
-);
+// Open Settings from header or sidebar
+headerProfileBtn?.addEventListener("click", openProfile);
+sidebarProfileBtn?.addEventListener("click", openProfile);
 
-profileCloseBtn?.addEventListener(
-  "click",
-  closeProfile
-);
+// Settings -> Account Profile
+settingsAccountBtn?.addEventListener("click", openAccountProfile);
 
-profileLogoutBtn?.addEventListener(
-  "click",
-  handleLogout
-);
+// Account Profile -> Settings
+accountProfileBackBtn?.addEventListener("click", goBackToSettings);
 
-openSettingsBtn?.addEventListener("click", () => {
-  if (profileStatus) {
-    profileStatus.textContent =
-      "Settings screen is not connected yet.";
+// Settings -> Chat
+settingsBackBtn?.addEventListener("click", closeProfile);
+
+// Logout from Account Profile
+accountProfileLogoutBtn?.addEventListener("click", handleLogout);
+
+// Switch Account screen
+switchAccountBtn?.addEventListener("click", () => {
+  hideAllSettingsScreens();
+
+  if (switchAccountModal) {
+    switchAccountModal.hidden = false;
+  }
+
+  activeSettingsScreen = "switch";
+});
+
+// Switch Account -> Settings
+switchAccountBackBtn?.addEventListener("click", goBackToSettings);
+
+// Settings subpage -> Settings
+settingsSubpageBackBtn?.addEventListener("click", goBackToSettings);
+
+// Information menu
+settingsInfoBtn?.addEventListener("click", (event) => {
+  event.stopPropagation();
+
+  if (settingsInfoMenu) {
+    settingsInfoMenu.hidden = !settingsInfoMenu.hidden;
   }
 });
 
-// Attachment menu
-attachBtn?.addEventListener(
-  "click",
-  openAttachmentMenu
-);
-
-cameraOption?.addEventListener("click", () => {
-  closeAttachmentMenu();
-  cameraInput?.click();
-});
-
-photosOption?.addEventListener("click", () => {
-  closeAttachmentMenu();
-  photosInput?.click();
-});
-
-filesOption?.addEventListener("click", () => {
-  closeAttachmentMenu();
-  filesInput?.click();
-});
-
-connectFileInput(cameraInput);
-connectFileInput(photosInput);
-
-// Files picker: accept images only for AI image understanding.
-connectFileInput(filesInput);
-
-// Chat input
-userInput?.addEventListener("input", () => {
-  autoResizeTextarea();
-  updateSendButtonState();
-});
-
-userInput?.addEventListener("keydown", (event) => {
+// Close information menu when clicking elsewhere
+document.addEventListener("click", (event) => {
   if (
-    event.key === "Enter" &&
-    !event.shiftKey &&
-    !event.isComposing
+    settingsInfoMenu &&
+    !settingsInfoMenu.contains(event.target) &&
+    !settingsInfoBtn?.contains(event.target)
   ) {
-    event.preventDefault();
-
-    if (!isGenerating) {
-      sendPrompt(userInput.value);
-    }
+    settingsInfoMenu.hidden = true;
   }
 });
 
