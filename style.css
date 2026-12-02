@@ -2227,3 +2227,65 @@ body {
         font-size: 11px;
     }
 }
+
+/* =================================
+   AI ASTRA MESSAGE ALIGNMENT
+================================= */
+
+.message-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    margin: 12px 0;
+}
+
+.message-row.user {
+    justify-content: flex-end;
+}
+
+.message-row.assistant {
+    justify-content: flex-start;
+}
+
+.msg-avatar {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.msg-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.msg-bubble {
+    min-width: 0;
+    max-width: 85%;
+    overflow-wrap: anywhere;
+}
+
+.message-row.user .msg-bubble {
+    margin-left: auto;
+}
+
+.message-row.assistant .msg-bubble {
+    margin-right: auto;
+}
+
+/* Mobile message layout */
+@media (max-width: 768px) {
+    .message-row {
+        gap: 8px;
+    }
+
+    .msg-bubble {
+        max-width: 88%;
+    }
+}
