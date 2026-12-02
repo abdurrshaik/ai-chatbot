@@ -227,7 +227,8 @@
                 <span class="settings-row-content">
                     <span>Account</span>
                     <small id="settingsAccountName">Your Name</small>
-                </span>
+                    <small id="settingsAccountEmail">your@email.com</small>
+               </span>
 
                 <span class="settings-arrow">›</span>
 
@@ -398,6 +399,13 @@
 
         </div>
 
+        <input
+            type="file"
+            id="profilePhotoInput"
+            accept="image/*"
+            hidden
+        >
+
         <!-- Name -->
         <h2 id="accountProfileName">Your Name</h2>
 
@@ -410,11 +418,12 @@
                 <span id="accountProfileEmail">Not available</span>
             </div>
 
-            <div class="account-detail-row">
+            <button type="button" class="account-detail-row" id="editPhoneBtn">
                 <span class="account-detail-icon">☎</span>
                 <span>Phone number</span>
                 <span id="accountProfilePhone">Not added</span>
-            </div>
+                <span class="settings-arrow">›</span>
+             </button>
 
             <button type="button" class="account-detail-row" id="editAgeBtn">
                 <span class="account-detail-icon">♙</span>
