@@ -2135,7 +2135,7 @@ async function startVoiceSession() {
 
   setVoiceState(
     "thinking",
-    "Connecting to Gemini Live..."
+    "Connecting to AI Astra..."
   );
 
   try {
