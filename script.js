@@ -1148,6 +1148,34 @@ function deleteGuestChat(chatId) {
 }
 
 // =====================================
+// SAVE USER PROFILE TO FIRESTORE
+// =====================================
+
+async function saveUserProfile(profileData = {}) {
+  if (!currentUser) {
+    throw new Error("Please log in first.");
+  }
+
+  try {
+    const userRef = doc(db, "users", currentUser.uid);
+
+    const profile = {
+      displayName: currentUser.displayName || "AI Astra User",
+      email: currentUser.email || "",
+      updatedAt: serverTimestamp(),
+      ...profileData,
+    };
+
+    await setDoc(userRef, profile, { merge: true });
+
+    console.log("Profile saved successfully.");
+  } catch (error) {
+    console.error("Profile save error:", error);
+    throw error;
+  }
+}
+
+// =====================================
 // FIRESTORE CHAT HISTORY
 // =====================================
 
