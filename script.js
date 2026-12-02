@@ -30,8 +30,7 @@ const WORKER_URL =
 const VOICE_TOKEN_ENDPOINT = `${WORKER_URL}/voice-token`;
 
 const LIVE_WS_BASE =
-  "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained";
-
+  "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained";
 const LIVE_INPUT_SAMPLE_RATE = 16000;
 const LIVE_OUTPUT_SAMPLE_RATE = 24000;
 
@@ -1981,17 +1980,15 @@ async function startMicrophoneStream() {
 
     try {
       voiceSocket.send(
-        JSON.stringify({
-          realtimeInput: {
-            mediaChunks: [
-              {
-                mimeType: "audio/pcm;rate=16000",
-                data: base64,
-              },
-            ],
-          },
-        })
-      );
+  JSON.stringify({
+    realtimeInput: {
+      audio: {
+        mimeType: "audio/pcm;rate=16000",
+        data: base64,
+      },
+    },
+  })
+);
     } catch (error) {
       console.error(
         "Microphone sending error:",
@@ -2699,72 +2696,88 @@ updateSendButtonState();
 
 updateVoiceButtons();
 
-console.log("AI Astra initialized successfully.");
 /* =========================================
-   AI ASTRA - MOBILE KEYBOARD FIX
+   AI ASTRA - MOBILE KEYBOARD HANDLING
 ========================================= */
 
 (function () {
-    const app = document.querySelector(".app");
-    const inputArea = document.querySelector(".input-area");
-    const userInput = document.querySelector("#userInput");
+  const app = document.querySelector(".app");
+  const userInput = document.getElementById("userInput");
 
-    if (!app || !inputArea) {
-        console.warn("AI Astra: Mobile keyboard elements not found.");
-        return;
+  if (!app || !userInput) {
+    console.warn("AI Astra: Keyboard elements not found.");
+    return;
+  }
+
+  function updateKeyboardPosition() {
+    if (window.innerWidth > 768) {
+      app.style.removeProperty("--app-height");
+      app.style.removeProperty("--keyboard-height");
+      return;
     }
 
-    function updateMobileKeyboard() {
-        if (window.innerWidth > 768) {
-            app.style.removeProperty("--app-height");
-            app.style.removeProperty("--keyboard-top");
-            return;
-        }
+    const viewport = window.visualViewport;
 
-        const viewport = window.visualViewport;
-
-        if (viewport) {
-            app.style.setProperty(
-                "--app-height",
-                `${viewport.height}px`
-            );
-
-            app.style.setProperty(
-                "--keyboard-top",
-                `${viewport.offsetTop}px`
-            );
-        } else {
-            app.style.setProperty(
-                "--app-height",
-                `${window.innerHeight}px`
-            );
-        }
+    if (!viewport) {
+      app.style.setProperty(
+        "--app-height",
+        `${window.innerHeight}px`
+      );
+      return;
     }
 
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener(
-            "resize",
-            updateMobileKeyboard
-        );
+    const keyboardHeight = Math.max(
+      0,
+      window.innerHeight -
+        viewport.height -
+        viewport.offsetTop
+    );
 
-        window.visualViewport.addEventListener(
-            "scroll",
-            updateMobileKeyboard
-        );
+    app.style.setProperty(
+      "--app-height",
+      `${viewport.height}px`
+    );
+
+    app.style.setProperty(
+      "--keyboard-height",
+      `${keyboardHeight}px`
+    );
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener(
+      "resize",
+      updateKeyboardPosition
+    );
+
+    window.visualViewport.addEventListener(
+      "scroll",
+      updateKeyboardPosition
+    );
+  }
+
+  window.addEventListener(
+    "resize",
+    updateKeyboardPosition
+  );
+
+  window.addEventListener(
+    "orientationchange",
+    () => {
+      setTimeout(updateKeyboardPosition, 300);
     }
+  );
 
-    window.addEventListener("resize", updateMobileKeyboard);
-    window.addEventListener("orientationchange", () => {
-        setTimeout(updateMobileKeyboard, 300);
-    });
+  userInput.addEventListener("focus", () => {
+    setTimeout(updateKeyboardPosition, 150);
+  });
 
-    if (userInput) {
-        userInput.addEventListener("focus", () => {
-            setTimeout(updateMobileKeyboard, 150);
-        });
-    }
+  userInput.addEventListener("blur", () => {
+    setTimeout(updateKeyboardPosition, 150);
+  });
 
-    updateMobileKeyboard();
+  updateKeyboardPosition();
 
-    console.log("AI Astra: Mobile keyboard handling initialized.");
+  console.log("AI Astra: Mobile keyboard handling initialized.");
 })();
+console.log("AI Astra initialized successfully.");
