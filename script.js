@@ -1176,6 +1176,35 @@ async function saveUserProfile(profileData = {}) {
 }
 
 // =====================================
+// LOAD USER PROFILE FROM FIRESTORE
+// =====================================
+
+async function loadUserProfile() {
+  if (!currentUser) return;
+
+  try {
+    const userRef = doc(db, "users", currentUser.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (userSnap.exists()) {
+      const profile = userSnap.data();
+
+      if (accountProfilePhone) {
+        accountProfilePhone.textContent = profile.phone || "Add phone number";
+      }
+
+      if (accountProfileAge) {
+        accountProfileAge.textContent = profile.age || "Add age";
+      }
+
+      console.log("Profile loaded successfully.");
+    }
+  } catch (error) {
+    console.error("Profile loading error:", error);
+  }
+}
+
+// =====================================
 // FIRESTORE CHAT HISTORY
 // =====================================
 
