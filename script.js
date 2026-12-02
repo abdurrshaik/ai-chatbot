@@ -2700,3 +2700,71 @@ updateSendButtonState();
 updateVoiceButtons();
 
 console.log("AI Astra initialized successfully.");
+/* =========================================
+   AI ASTRA - MOBILE KEYBOARD FIX
+========================================= */
+
+(function () {
+    const app = document.querySelector(".app");
+    const inputArea = document.querySelector(".input-area");
+    const userInput = document.querySelector("#userInput");
+
+    if (!app || !inputArea) {
+        console.warn("AI Astra: Mobile keyboard elements not found.");
+        return;
+    }
+
+    function updateMobileKeyboard() {
+        if (window.innerWidth > 768) {
+            app.style.removeProperty("--app-height");
+            app.style.removeProperty("--keyboard-top");
+            return;
+        }
+
+        const viewport = window.visualViewport;
+
+        if (viewport) {
+            app.style.setProperty(
+                "--app-height",
+                `${viewport.height}px`
+            );
+
+            app.style.setProperty(
+                "--keyboard-top",
+                `${viewport.offsetTop}px`
+            );
+        } else {
+            app.style.setProperty(
+                "--app-height",
+                `${window.innerHeight}px`
+            );
+        }
+    }
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener(
+            "resize",
+            updateMobileKeyboard
+        );
+
+        window.visualViewport.addEventListener(
+            "scroll",
+            updateMobileKeyboard
+        );
+    }
+
+    window.addEventListener("resize", updateMobileKeyboard);
+    window.addEventListener("orientationchange", () => {
+        setTimeout(updateMobileKeyboard, 300);
+    });
+
+    if (userInput) {
+        userInput.addEventListener("focus", () => {
+            setTimeout(updateMobileKeyboard, 150);
+        });
+    }
+
+    updateMobileKeyboard();
+
+    console.log("AI Astra: Mobile keyboard handling initialized.");
+})();
