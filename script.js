@@ -506,32 +506,35 @@ function createMessageElement(message) {
     const row = document.createElement("div");
     row.className = `message-row ${isUser ? "user" : "assistant"}`;
 
-    const avatar = document.createElement("div");
-    avatar.className = "msg-avatar assistant";
+    // Read either text or content
+    const messageText = message.text ?? message.content ?? "";
 
+    // AI Astra logo
     if (!isUser) {
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar assistant";
+
         const logo = document.createElement("img");
         logo.src = "./chatbot-logo.png?v=2";
         logo.alt = "AI Astra";
+
         avatar.appendChild(logo);
+        row.appendChild(avatar);
     }
 
+    // Message bubble
     const bubble = document.createElement("div");
     bubble.className = "msg-bubble";
 
     if (isUser) {
-        bubble.textContent = message.content || "";
+        bubble.textContent = messageText;
     } else {
         bubble.innerHTML = DOMPurify.sanitize(
-            marked.parse(message.content || "")
+            marked.parse(messageText)
         );
     }
 
-    if (isUser) {
-        row.appendChild(bubble);
-    } else {
-        row.append(avatar, bubble);
-    }
+    row.appendChild(bubble);
 
     return row;
 }
