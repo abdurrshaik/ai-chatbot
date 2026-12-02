@@ -28,6 +28,7 @@ const WORKER_URL =
   "https://my-ai-chatbot-api.abdurrshaik.workers.dev";
 
 const VOICE_TOKEN_ENDPOINT = `${WORKER_URL}/voice-token`;
+const TITLE_ENDPOINT = `${WORKER_URL}/generate-title`;
 
 
 const LIVE_INPUT_SAMPLE_RATE = 16000;
@@ -201,6 +202,76 @@ function getUserInitials(user) {
   ).trim();
 
   return label.charAt(0).toUpperCase() || "U";
+}
+
+// =====================================
+// GEMINI CHAT TITLE GENERATION
+// =====================================
+
+async function generateChatTitle(userMessage, assistantMessage) {
+  const userText =
+    userMessage.text?.trim() || "User shared an image.";
+
+  const assistantText =
+    assistantMessage.text?.trim().slice(0, 800) || "";
+
+  const conversation = `
+User: ${userText}
+
+AI Astra: ${assistantText}
+`;
+
+  const controller = new AbortController();
+
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    10000
+  );
+
+  try {
+    const response = await fetch(TITLE_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        conversation,
+      }),
+      signal: controller.signal,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gemini title generation failed."
+      );
+    }
+
+    const title = String(data.title || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/^["']|["']$/g, "");
+
+    if (!title) {
+      throw new Error("Gemini returned an empty title.");
+    }
+
+    return title.slice(0, 80);
+
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+// Fallback title if Gemini is unavailable.
+function createFallbackChatTitle(userMessage) {
+  return (
+    (userMessage.text || "Image question")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 42) || "Image question"
+  );
 }
 
 // =====================================
@@ -857,7 +928,8 @@ function writeGuestChats(chats) {
 function saveGuestMessagePair(
   chatId,
   userMessage,
-  assistantMessage
+  assistantMessage,
+  generatedTitle = null
 ) {
   const chats = readGuestChats();
 
@@ -870,10 +942,11 @@ function saveGuestMessagePair(
   if (!existing) {
     existing = {
       id: chatId,
+
       title:
-        (userMessage.text || "Image question")
-          .replace(/\s+/g, " ")
-          .slice(0, 42),
+        generatedTitle ||
+        createFallbackChatTitle(userMessage),
+
       messages: [],
       updatedAt: now,
     };
@@ -1123,7 +1196,8 @@ async function selectFirestoreChat(chatId) {
 async function saveFirestoreMessagePair(
   chatId,
   userMessage,
-  assistantMessage
+  assistantMessage,
+  generatedTitle = null
 ) {
   if (!currentUser) return;
 
@@ -1140,9 +1214,8 @@ async function saveFirestoreMessagePair(
   let oldMessages = [];
 
   let title =
-    (userMessage.text || "Image question")
-      .replace(/\s+/g, " ")
-      .slice(0, 42);
+    generatedTitle ||
+    createFallbackChatTitle(userMessage);
 
   if (snapshot.exists()) {
     const data = snapshot.data();
@@ -1555,23 +1628,65 @@ async function sendPrompt(rawText) {
       metaNotice: data.notice || "",
     };
 
-    currentMessages.push(assistantMessage);
+   currentMessages.push(assistantMessage);
 
-    appendMessageToView(assistantMessage);
+appendMessageToView(assistantMessage);
 
-    if (currentUser) {
-      await saveFirestoreMessagePair(
-        currentChatId,
-        userMessage,
-        assistantMessage
-      );
-    } else {
-      saveGuestMessagePair(
-        currentChatId,
-        userMessage,
-        assistantMessage
-      );
-    }
+// =====================================
+// GENERATE TITLE FOR NEW CONVERSATIONS
+// =====================================
+
+let generatedTitle = null;
+
+// A new conversation has exactly two messages:
+// 1. First user message
+// 2. First AI Astra response
+
+const isFirstExchange =
+  currentMessages.length === 2;
+
+if (isFirstExchange) {
+  try {
+    generatedTitle = await generateChatTitle(
+      userMessage,
+      assistantMessage
+    );
+
+    console.log(
+      "Gemini generated chat title:",
+      generatedTitle
+    );
+
+  } catch (error) {
+    console.warn(
+      "Gemini title generation failed. Using fallback title:",
+      error
+    );
+
+    generatedTitle =
+      createFallbackChatTitle(userMessage);
+  }
+}
+
+// =====================================
+// SAVE CHAT HISTORY
+// =====================================
+
+if (currentUser) {
+  await saveFirestoreMessagePair(
+    currentChatId,
+    userMessage,
+    assistantMessage,
+    generatedTitle
+  );
+} else {
+  saveGuestMessagePair(
+    currentChatId,
+    userMessage,
+    assistantMessage,
+    generatedTitle
+  );
+} 
   } catch (error) {
     removeTypingIndicator();
 
