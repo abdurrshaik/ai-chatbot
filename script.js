@@ -29,9 +29,10 @@ const WORKER_URL =
 
 const VOICE_TOKEN_ENDPOINT = `${WORKER_URL}/voice-token`;
 
+
+const LIVE_INPUT_SAMPLE_RATE = 16000;
 const LIVE_WS_BASE =
   "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained";
-const LIVE_INPUT_SAMPLE_RATE = 16000;
 const LIVE_OUTPUT_SAMPLE_RATE = 24000;
 
 const GUEST_HISTORY_KEY = "ai_astra_guest_chats_v1";
