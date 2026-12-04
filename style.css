@@ -869,6 +869,25 @@ body {
     background: #4338ca;
 }
 
+/* Google Sign-In Button */
+.auth-box .auth-google-btn {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.auth-box .auth-google-btn:hover {
+    background: #f3f4f6;
+}
+
 .auth-box button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
