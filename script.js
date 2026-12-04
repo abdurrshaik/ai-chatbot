@@ -535,10 +535,7 @@ function renderAttachmentPreview() {
     thumb.alt = image.name;
     thumb.className = "attachment-thumb";
 
-    const label = document.createElement("span");
-
-    label.className = "attachment-name";
-    label.textContent = image.name;
+    
 
     const removeBtn = document.createElement("button");
 
@@ -553,7 +550,7 @@ function renderAttachmentPreview() {
       updateSendButtonState();
     });
 
-    chip.append(thumb, label, removeBtn);
+    chip.append(thumb, removeBtn);
 
     attachmentPreviewEl.appendChild(chip);
   });
