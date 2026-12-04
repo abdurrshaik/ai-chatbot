@@ -614,18 +614,37 @@ function createMessageElement(message) {
     const row = document.createElement("div");
     row.className = `message-row ${isUser ? "user" : "assistant"}`;
 
-    // Your sendPrompt() uses message.text
     const messageText = message.text || message.content || "";
 
-    // AI Astra logo for assistant messages
-    
-
-    // Message bubble
     const bubble = document.createElement("div");
     bubble.className = "msg-bubble";
 
     if (isUser) {
-        bubble.textContent = messageText;
+        // Display attached images
+        const images = getMessageImages(message);
+
+        images.forEach((image) => {
+            const img = document.createElement("img");
+
+            img.src = image.dataUrl;
+            img.alt = "Attached image";
+            img.style.display = "block";
+            img.style.maxWidth = "220px";
+            img.style.maxHeight = "220px";
+            img.style.objectFit = "contain";
+            img.style.borderRadius = "12px";
+            img.style.marginBottom = messageText ? "8px" : "0";
+
+            bubble.appendChild(img);
+        });
+
+        // Display message text
+        if (messageText) {
+            const text = document.createElement("div");
+            text.textContent = messageText;
+            bubble.appendChild(text);
+        }
+
     } else {
         bubble.innerHTML = DOMPurify.sanitize(
             marked.parse(messageText)
