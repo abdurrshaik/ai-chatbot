@@ -81,6 +81,7 @@ const authUserEmail = document.getElementById("userEmail");
 const signUpBtn = document.getElementById("signUpBtn");
 const loginBtn = document.getElementById("loginBtn");
 const logoutBtn = document.getElementById("logoutBtn");
+const googleSignInBtn = document.getElementById("googleSignInBtn");
 const closeAuthBtn = document.getElementById("closeAuthBtn");
 
 // Profile
