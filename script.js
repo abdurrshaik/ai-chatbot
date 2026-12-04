@@ -2785,6 +2785,31 @@ signUpBtn?.addEventListener(
   handleSignUp
 );
 
+// Google Sign-In
+const googleProvider = new GoogleAuthProvider();
+
+googleProvider.setCustomParameters({
+  prompt: "select_account"
+});
+
+googleSignInBtn?.addEventListener("click", async () => {
+  try {
+    if (authStatus) {
+      authStatus.textContent = "Redirecting to Google...";
+    }
+
+    await signInWithRedirect(auth, googleProvider);
+
+  } catch (error) {
+    console.error("Google Sign-In Error:", error);
+
+    if (authStatus) {
+      authStatus.textContent =
+        error.message || "Google sign-in failed.";
+    }
+  }
+});
+
 authForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   handleLogin();
