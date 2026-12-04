@@ -2844,6 +2844,41 @@ chatForm?.addEventListener("submit", (event) => {
   sendPrompt(userInput?.value || "");
 });
 
+// Enable Send button when typing
+userInput?.addEventListener("input", () => {
+  updateSendButtonState();
+  autoResizeTextarea();
+});
+
+// Attachment button
+attachBtn?.addEventListener("click", (event) => {
+  event.preventDefault();
+  openAttachmentMenu();
+});
+
+// Camera option
+cameraOption?.addEventListener("click", () => {
+  closeAttachmentMenu();
+  cameraInput?.click();
+});
+
+// Photos option
+photosOption?.addEventListener("click", () => {
+  closeAttachmentMenu();
+  photosInput?.click();
+});
+
+// Files option
+filesOption?.addEventListener("click", () => {
+  closeAttachmentMenu();
+  filesInput?.click();
+});
+
+// Connect file inputs
+connectFileInput(cameraInput);
+connectFileInput(photosInput);
+connectFileInput(filesInput);
+
 // Voice overlay
 openVoiceBtn?.addEventListener("click", () => {
   if (voiceOverlay) {
