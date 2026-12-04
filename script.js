@@ -2810,6 +2810,26 @@ googleSignInBtn?.addEventListener("click", async () => {
   }
 });
 
+// Handle Google Sign-In Redirect Result
+getRedirectResult(auth)
+  .then((result) => {
+    if (result?.user) {
+      closeAuthModal();
+
+      if (authStatus) {
+        authStatus.textContent = "Google sign-in successful!";
+      }
+    }
+  })
+  .catch((error) => {
+    console.error("Google Redirect Error:", error);
+
+    if (authStatus) {
+      authStatus.textContent =
+        error.message || "Google sign-in failed.";
+    }
+  });
+
 authForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   handleLogin();
