@@ -128,6 +128,7 @@ const settingsSubpageContent = document.getElementById("settingsSubpageContent")
 const settingsInfoBtn = document.getElementById("settingsInfoBtn");
 const settingsInfoMenu = document.getElementById("settingsInfoMenu");
 const switchAccountBtn = document.getElementById("switchAccountBtn");
+const profileSwitchAccountBtn = document.getElementById("profileSwitchAccountBtn");
 const customizeAstraBtn = document.getElementById("customizeAstraBtn");
 const settingsSearchInput = document.getElementById("settingsSearchInput");
 
@@ -2889,6 +2890,33 @@ settingsInfoBtn?.addEventListener("click", (event) => {
   if (settingsInfoMenu) {
     settingsInfoMenu.hidden = !settingsInfoMenu.hidden;
   }
+});
+
+// Profile -> Switch Account screen
+profileSwitchAccountBtn?.addEventListener("click", () => {
+  hideAllSettingsScreens();
+
+  if (switchAccountModal) {
+    switchAccountModal.hidden = false;
+  }
+
+  activeSettingsScreen = "switch";
+});
+
+// Profile -> Customize AI Astra
+document.querySelectorAll("[data-profile-setting]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const settingName = button.dataset.profileSetting;
+
+    hideAllSettingsScreens();
+
+    if (settingsSubpage && settingsSubpageTitle) {
+      settingsSubpage.hidden = false;
+      settingsSubpageTitle.textContent = settingName;
+    }
+
+    activeSettingsScreen = "subpage";
+  });
 });
 
 // Close information menu when clicking elsewhere
