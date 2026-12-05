@@ -388,63 +388,105 @@
 
 <div class="account-profile-screen" id="accountProfileModal" hidden>
 
+    <!-- Header -->
     <div class="account-profile-header">
 
         <button type="button" id="accountProfileBackBtn" aria-label="Back">
             ←
         </button>
 
+        <h2>Profile</h2>
+
     </div>
 
     <div class="account-profile-content">
 
-        <!-- Profile Picture -->
-        <div class="account-avatar-wrapper">
+        <!-- Profile Information -->
+        <div class="profile-user-section">
 
-            <div class="account-profile-avatar" id="accountProfileAvatar">
-                AS
+            <div class="account-avatar-wrapper">
+
+                <div class="account-profile-avatar" id="accountProfileAvatar">
+                    AS
+                </div>
+
+                <button
+                    type="button"
+                    id="editProfilePhotoBtn"
+                    aria-label="Edit profile picture"
+                >✎</button>
+
             </div>
 
-            <button
-                type="button"
-                id="editProfilePhotoBtn"
-                aria-label="Edit profile picture"
+            <input
+                type="file"
+                id="profilePhotoInput"
+                accept="image/*"
+                hidden
             >
-                ✎
-            </button>
+
+            <h2 id="accountProfileName">Your Name</h2>
+
+            <p id="accountProfileEmail">your@email.com</p>
 
         </div>
 
-        <input
-            type="file"
-            id="profilePhotoInput"
-            accept="image/*"
-            hidden
-        >
+        <!-- Settings Heading -->
+        <div class="profile-settings-section">
 
-        <!-- Name -->
-        <h2 id="accountProfileName">Your Name</h2>
+            <h3>Settings</h3>
 
-        <!-- Account Information -->
-        <div class="account-details-group">
-
-            <div class="account-detail-row">
-                <span class="account-detail-icon">◎</span>
-                <span>Email</span>
-                <span id="accountProfileEmail">Not available</span>
-            </div>
-
-            <button type="button" class="account-detail-row" id="editPhoneBtn">
-                <span class="account-detail-icon">☎</span>
-                <span>Phone number</span>
-                <span id="accountProfilePhone">Not added</span>
+            <button type="button" class="settings-row" id="profileSwitchAccountBtn">
+                <span class="settings-icon">⟳</span>
+                <span class="settings-row-content">Switch account</span>
                 <span class="settings-arrow">›</span>
-             </button>
+            </button>
 
-            <button type="button" class="account-detail-row" id="editAgeBtn">
-                <span class="account-detail-icon">♙</span>
-                <span>Age</span>
-                <span id="accountProfileAge">Not set</span>
+            <button type="button" class="settings-row" data-profile-setting="Customize AI Astra">
+                <span class="settings-icon">✦</span>
+                <span class="settings-row-content">Customize AI Astra</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-profile-setting="General">
+                <span class="settings-icon">⚙</span>
+                <span class="settings-row-content">General</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-profile-setting="Usage and limits">
+                <span class="settings-icon">▣</span>
+                <span class="settings-row-content">Usage and limits</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-profile-setting="Notifications">
+                <span class="settings-icon">♧</span>
+                <span class="settings-row-content">Notifications</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-profile-setting="Voice">
+                <span class="settings-icon">〽</span>
+                <span class="settings-row-content">Voice</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-profile-setting="Storage">
+                <span class="settings-icon">▱</span>
+                <span class="settings-row-content">Storage</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-profile-setting="Privacy center">
+                <span class="settings-icon">⬡</span>
+                <span class="settings-row-content">Privacy center</span>
+                <span class="settings-arrow">›</span>
+            </button>
+
+            <button type="button" class="settings-row" data-profile-setting="History and data">
+                <span class="settings-icon">▤</span>
+                <span class="settings-row-content">History and data</span>
                 <span class="settings-arrow">›</span>
             </button>
 
@@ -460,7 +502,6 @@
     </div>
 
 </div>
-
 
 <!-- =====================================
      SWITCH ACCOUNT SCREEN
