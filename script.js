@@ -2903,7 +2903,10 @@ profileSwitchAccountBtn?.addEventListener("click", () => {
   activeSettingsScreen = "switch";
 });
 
-// Profile -> Customize AI Astra
+// =====================================
+// PROFILE SETTINGS SUBPAGES
+// =====================================
+
 document.querySelectorAll("[data-profile-setting]").forEach((button) => {
   button.addEventListener("click", () => {
     const settingName = button.dataset.profileSetting;
@@ -2913,6 +2916,15 @@ document.querySelectorAll("[data-profile-setting]").forEach((button) => {
     if (settingsSubpage && settingsSubpageTitle) {
       settingsSubpage.hidden = false;
       settingsSubpageTitle.textContent = settingName;
+    }
+
+    if (settingsSubpageContent) {
+      settingsSubpageContent.innerHTML = "";
+
+      const message = document.createElement("p");
+      message.textContent = `${settingName} settings will be available here.`;
+
+      settingsSubpageContent.appendChild(message);
     }
 
     activeSettingsScreen = "subpage";
