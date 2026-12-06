@@ -3532,3 +3532,236 @@ body {
         padding: 17px;
     }
 }
+
+/* =====================================
+   AI ASTRA - PRIVACY CENTER
+===================================== */
+
+.privacy-center-page,
+.privacy-detail-page {
+    width: 100%;
+    max-width: 760px;
+    min-height: 100%;
+    margin: auto;
+    color: var(--astra-text);
+}
+
+.privacy-center-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.privacy-center-header h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.privacy-back-btn,
+.privacy-detail-back {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: 1px solid var(--astra-border);
+    border-radius: 12px;
+    background: var(--astra-panel);
+    color: var(--astra-text);
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.privacy-center-intro {
+    padding: 28px 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--astra-border);
+    border-radius: 20px;
+    background: var(--astra-panel);
+    text-align: center;
+}
+
+.privacy-center-shield {
+    display: grid;
+    place-items: center;
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    border-radius: 20px;
+    background: var(--astra-hover);
+    font-size: 32px;
+}
+
+.privacy-center-intro h3 {
+    margin: 0 0 10px;
+    font-size: 21px;
+}
+
+.privacy-center-intro p {
+    max-width: 480px;
+    margin: auto;
+    color: var(--astra-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.privacy-center-list {
+    display: grid;
+    gap: 12px;
+}
+
+.privacy-section-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    min-height: 85px;
+    padding: 16px;
+    border: 1px solid var(--astra-border);
+    border-radius: 15px;
+    background: var(--astra-panel);
+    color: var(--astra-text);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.privacy-section-card:hover {
+    background: var(--astra-hover);
+    transform: translateY(-1px);
+}
+
+.privacy-section-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 45px;
+    height: 45px;
+    border-radius: 13px;
+    background: var(--astra-hover);
+    font-size: 22px;
+}
+
+.privacy-section-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.privacy-section-text strong {
+    font-size: 15px;
+}
+
+.privacy-section-text small {
+    color: var(--astra-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.privacy-section-arrow {
+    flex-shrink: 0;
+    color: var(--astra-muted);
+    font-size: 27px;
+}
+
+.privacy-center-footer {
+    margin: 25px 0;
+    color: var(--astra-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Privacy detail pages */
+
+.privacy-detail-page {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 25px 20px;
+    overflow-y: auto;
+    background: var(--astra-bg);
+}
+
+.privacy-detail-intro {
+    margin-bottom: 22px;
+    color: var(--astra-muted);
+    line-height: 1.6;
+}
+
+.privacy-detail-list {
+    display: grid;
+    gap: 12px;
+}
+
+.privacy-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--astra-border);
+    border-radius: 13px;
+    background: var(--astra-panel);
+}
+
+.privacy-detail-item span {
+    color: var(--astra-blue);
+    font-size: 20px;
+}
+
+.privacy-detail-item p {
+    margin: 2px 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.privacy-coming-soon {
+    margin-top: 25px;
+    padding: 18px;
+    border: 1px solid var(--astra-border);
+    border-radius: 14px;
+    background: var(--astra-panel);
+}
+
+.privacy-coming-soon strong {
+    font-size: 14px;
+}
+
+.privacy-coming-soon p {
+    margin: 8px 0 0;
+    color: var(--astra-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+
+    .privacy-center-page {
+        padding-bottom: 25px;
+    }
+
+    .privacy-center-header h2 {
+        font-size: 20px;
+    }
+
+    .privacy-center-intro {
+        padding: 23px 16px;
+    }
+
+    .privacy-section-card {
+        min-height: 80px;
+        padding: 13px;
+        gap: 11px;
+    }
+
+    .privacy-section-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+
+    .privacy-section-text small {
+        font-size: 11px;
+    }
+
+}
