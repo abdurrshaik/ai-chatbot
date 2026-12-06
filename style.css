@@ -3121,3 +3121,117 @@ body {
     background: rgba(111, 128, 235, 0.12) !important;
     color: #29365f !important;
 }
+
+/* =====================================
+   AI ASTRA - SIDEBAR LIGHT MODE FIX
+===================================== */
+
+/* NEW CHAT BUTTON */
+:root[data-theme="light"] #newChatBtn {
+    background: linear-gradient(135deg, #6578ed, #9275e9) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 5px 16px rgba(101, 120, 237, 0.2);
+}
+
+:root[data-theme="light"] #newChatBtn * {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+/* NORMAL CHAT HISTORY ITEM */
+:root[data-theme="light"] #chatHistory .history-item {
+    background: transparent !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+/* SELECTED CHAT */
+:root[data-theme="light"] #chatHistory .history-item.active {
+    background: #dfe6ff !important;
+    border: 1px solid #cbd5ff !important;
+    box-shadow: none !important;
+}
+
+/* CHAT TITLE */
+:root[data-theme="light"] #chatHistory .history-title-btn {
+    background: transparent !important;
+    color: #303957 !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* SELECTED CHAT TITLE */
+:root[data-theme="light"] #chatHistory .history-item.active .history-title-btn {
+    background: transparent !important;
+    color: #3545a0 !important;
+}
+
+/* PREVENT BLACK TAP EFFECT */
+:root[data-theme="light"] #chatHistory .history-title-btn:active,
+:root[data-theme="light"] #chatHistory .history-title-btn:focus,
+:root[data-theme="light"] #chatHistory .history-title-btn:focus-visible {
+    background: transparent !important;
+    color: #3545a0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* DELETE BUTTON */
+:root[data-theme="light"] #chatHistory .history-delete-btn {
+    background: transparent !important;
+    color: #5865a8 !important;
+}
+
+:root[data-theme="light"] #chatHistory .history-delete-btn:active {
+    background: #e7eaff !important;
+    color: #3545a0 !important;
+}
+
+/* =====================================
+   AI ASTRA - FINAL HISTORY COLOUR FIX
+===================================== */
+
+:root[data-theme="light"] #chatHistory .history-item,
+:root[data-theme="light"] #chatHistory .history-item button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Normal history */
+:root[data-theme="light"] #chatHistory .history-item {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+}
+
+/* Selected history */
+:root[data-theme="light"] #chatHistory .history-item.active {
+    background: #dfe6ff !important;
+    border: 1px solid #cbd5ff !important;
+    box-shadow: none !important;
+}
+
+/* History title */
+:root[data-theme="light"] #chatHistory .history-title-btn {
+    background: transparent !important;
+    color: #303957 !important;
+    box-shadow: none !important;
+}
+
+/* Selected title */
+:root[data-theme="light"] #chatHistory .history-item.active .history-title-btn {
+    background: transparent !important;
+    color: #3545a0 !important;
+}
+
+/* Remove dark tap/focus effects */
+:root[data-theme="light"] #chatHistory .history-item:active,
+:root[data-theme="light"] #chatHistory .history-item button:active,
+:root[data-theme="light"] #chatHistory .history-item button:focus {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Keep selected background */
+:root[data-theme="light"] #chatHistory .history-item.active {
+    background-color: #dfe6ff !important;
+}
