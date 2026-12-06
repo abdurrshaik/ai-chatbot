@@ -2,7 +2,12 @@
 // AI ASTRA PROFILE PAGE
 // =====================================
 
-import { auth } from "./firebase.js";
+import { auth, db } from "./firebase.js";
+
+import {
+    collection,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 import {
     onAuthStateChanged,
@@ -385,6 +390,219 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
                     ).textContent = "Preference saved successfully.";
                 });
 
+                } else if (settingName === "Usage and limits") {
+
+            settingPage.innerHTML = `
+                <div style="max-width:700px;margin:auto;">
+
+                    <button id="settingBackBtn"
+                        style="padding:10px 16px;border-radius:10px;
+                        border:1px solid var(--astra-border);
+                        background:var(--astra-panel);
+                        color:var(--astra-text);cursor:pointer;">
+                        ← Back to Profile
+                    </button>
+
+                    <h2 style="margin-top:30px;">
+                        Usage and limits
+                    </h2>
+
+                    <p style="color:var(--astra-muted);">
+                        View your AI Astra chat usage.
+                    </p>
+
+                    <div id="accountUsage"
+                        style="margin-top:25px;padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;background:var(--astra-panel);">
+
+                        <h3>👤 Signed-in account</h3>
+                        <p id="accountUsageStatus"
+                            style="color:var(--astra-muted);">
+                            Loading account usage...
+                        </p>
+
+                    </div>
+
+                    <div id="guestUsage"
+                        style="margin-top:18px;padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;background:var(--astra-panel);">
+
+                        <h3>👥 Guest usage</h3>
+                        <p id="guestUsageStatus"
+                            style="color:var(--astra-muted);">
+                            Loading guest usage...
+                        </p>
+
+                    </div>
+
+                    <p style="margin-top:20px;
+                        color:var(--astra-muted);font-size:12px;">
+                        These statistics are based on locally saved
+                        and Firebase chat history. They are not
+                        provider API quota measurements.
+                    </p>
+
+                </div>
+            `;
+
+            document.body.appendChild(settingPage);
+
+            // Calculate chat statistics
+            function calculateUsage(chats) {
+
+                let conversations = chats.length;
+                let userMessages = 0;
+                let assistantMessages = 0;
+                let imageAttachments = 0;
+
+                chats.forEach(chat => {
+
+                    const messages = Array.isArray(chat.messages)
+                        ? chat.messages
+                        : [];
+
+                    messages.forEach(message => {
+
+                        if (message.role === "user") {
+                            userMessages++;
+
+                            if (Array.isArray(message.images)) {
+                                imageAttachments += message.images.length;
+                            }
+                        }
+
+                        if (message.role === "assistant") {
+                            assistantMessages++;
+                        }
+
+                    });
+
+                });
+
+                return {
+                    conversations,
+                    userMessages,
+                    assistantMessages,
+                    imageAttachments
+                };
+            }
+
+            // Display statistics
+            function displayUsage(elementId, usage) {
+
+                const element = document.getElementById(elementId);
+
+                element.innerHTML = `
+                    <div style="display:grid;gap:14px;margin-top:18px;">
+
+                        <div>
+                            <strong>${usage.conversations}</strong>
+                            <p style="color:var(--astra-muted);font-size:13px;">
+                                Conversations
+                            </p>
+                        </div>
+
+                        <div>
+                            <strong>${usage.userMessages}</strong>
+                            <p style="color:var(--astra-muted);font-size:13px;">
+                                Messages sent
+                            </p>
+                        </div>
+
+                        <div>
+                            <strong>${usage.assistantMessages}</strong>
+                            <p style="color:var(--astra-muted);font-size:13px;">
+                                AI responses
+                            </p>
+                        </div>
+
+                        <div>
+                            <strong>${usage.imageAttachments}</strong>
+                            <p style="color:var(--astra-muted);font-size:13px;">
+                                Recorded image attachments
+                            </p>
+                        </div>
+
+                    </div>
+                `;
+            }
+
+            // Load guest usage
+            function loadGuestUsage() {
+
+                try {
+
+                    const savedChats = JSON.parse(
+                        localStorage.getItem("ai_astra_guest_chats_v1") || "[]"
+                    );
+
+                    const usage = calculateUsage(
+                        Array.isArray(savedChats) ? savedChats : []
+                    );
+
+                    displayUsage("guestUsageStatus", usage);
+
+                } catch (error) {
+
+                    console.error("Guest usage error:", error);
+
+                    document.getElementById(
+                        "guestUsageStatus"
+                    ).textContent = "Unable to load guest usage.";
+
+                }
+            }
+
+            // Load signed-in account usage
+            async function loadAccountUsage() {
+
+                try {
+
+                    const user = auth.currentUser;
+
+                    if (!user) {
+
+                        document.getElementById(
+                            "accountUsageStatus"
+                        ).textContent = "No signed-in account.";
+
+                        return;
+                    }
+
+                    const chatsRef = collection(
+                        db,
+                        "users",
+                        user.uid,
+                        "chats"
+                    );
+
+                    const snapshot = await getDocs(chatsRef);
+
+                    const chats = snapshot.docs.map(document => ({
+                        id: document.id,
+                        ...document.data()
+                    }));
+
+                    const usage = calculateUsage(chats);
+
+                    displayUsage("accountUsageStatus", usage);
+
+                } catch (error) {
+
+                    console.error("Account usage error:", error);
+
+                    document.getElementById(
+                        "accountUsageStatus"
+                    ).textContent = "Unable to load account usage.";
+
+                }
+            }
+
+            loadGuestUsage();
+            loadAccountUsage();
+
         } else {
 
             // OTHER SETTINGS - TEMPORARY PLACEHOLDER
@@ -413,7 +631,6 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
 
             document.body.appendChild(settingPage);
         }
-
         document.getElementById("settingBackBtn")
             .addEventListener("click", () => {
                 settingPage.remove();
