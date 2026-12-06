@@ -1508,14 +1508,40 @@ body {
    AI ASTRA - DARK THEME
 ========================================= */
 
+/* =====================================
+   AI ASTRA GLOBAL THEME SYSTEM
+===================================== */
+
 :root {
     color-scheme: dark;
+
+    /* Dark mode — default */
     --astra-bg: #0b0d12;
     --astra-panel: #151821;
+    --astra-sidebar: #202123;
     --astra-border: #292e3a;
     --astra-text: #f3f4f6;
     --astra-muted: #9ca3af;
+    --astra-input: #1c202b;
+    --astra-hover: #252a36;
     --astra-blue: #3b82f6;
+    --astra-card: #151821;
+}
+
+/* Light mode */
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --astra-bg: #ffffff;
+    --astra-panel: #f7f7f8;
+    --astra-sidebar: #f0f0f0;
+    --astra-border: #e5e7eb;
+    --astra-text: #202123;
+    --astra-muted: #6b7280;
+    --astra-input: #ffffff;
+    --astra-hover: #e5e7eb;
+    --astra-blue: #2563eb;
+    --astra-card: #ffffff;
 }
 
 body {
