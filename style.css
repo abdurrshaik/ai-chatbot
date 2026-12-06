@@ -2911,3 +2911,153 @@ body {
     background: rgba(255, 255, 255, 0.9) !important;
     color: #20243a !important;
 }
+/* =========================================
+   AI ASTRA - ENHANCED PASTEL LIGHT THEME
+========================================= */
+
+/* Main page */
+:root[data-theme="light"] body {
+    background:
+        radial-gradient(ellipse at 10% 10%, #c8e7ff 0%, transparent 45%),
+        radial-gradient(ellipse at 90% 90%, #e8caff 0%, transparent 45%),
+        linear-gradient(135deg, #e9f4ff, #f2eaff, #fceaff) !important;
+    color: #20243a !important;
+}
+
+/* Header */
+:root[data-theme="light"] header,
+:root[data-theme="light"] .header {
+    background: rgba(255, 255, 255, 0.78) !important;
+    color: #20243a !important;
+    border-bottom: 1px solid rgba(255,255,255,0.8);
+    backdrop-filter: blur(18px);
+}
+
+/* Sidebar */
+:root[data-theme="light"] .sidebar {
+    background: rgba(235, 242, 255, 0.88) !important;
+    color: #20243a !important;
+    border-right: 1px solid rgba(255,255,255,0.8);
+    backdrop-filter: blur(20px);
+}
+
+:root[data-theme="light"] .sidebar button,
+:root[data-theme="light"] .sidebar a {
+    color: #303957 !important;
+}
+
+:root[data-theme="light"] .sidebar button:hover,
+:root[data-theme="light"] .sidebar a:hover {
+    background: rgba(112, 133, 235, 0.12) !important;
+    border-radius: 12px;
+}
+
+/* Chat area */
+:root[data-theme="light"] #messages {
+    background: transparent !important;
+    color: #20243a !important;
+}
+
+/* Assistant message */
+:root[data-theme="light"] .message-row.assistant .msg-bubble {
+    background: rgba(255,255,255,0.82) !important;
+    color: #252b43 !important;
+    border: 1px solid rgba(255,255,255,0.95);
+    box-shadow: 0 5px 20px rgba(91,105,170,0.07);
+    backdrop-filter: blur(12px);
+}
+
+/* User message */
+:root[data-theme="light"] .message-row.user .msg-bubble {
+    background: linear-gradient(135deg, #6675ed, #9272e8) !important;
+    color: #ffffff !important;
+    border: none;
+    box-shadow: 0 5px 16px rgba(102,117,237,0.2);
+}
+
+/* Input composer */
+:root[data-theme="light"] .chat-form {
+    background: rgba(255,255,255,0.9) !important;
+    border: 1px solid rgba(255,255,255,0.95);
+    border-radius: 24px;
+    box-shadow: 0 8px 30px rgba(92,105,180,0.13);
+    backdrop-filter: blur(20px);
+}
+
+:root[data-theme="light"] .chat-input {
+    background: rgba(248,249,255,0.95) !important;
+    color: #252b43 !important;
+    border: 1px solid #e4e8f5 !important;
+}
+
+:root[data-theme="light"] .chat-input::placeholder {
+    color: #8992aa !important;
+}
+
+/* Send button */
+:root[data-theme="light"] #sendBtn,
+:root[data-theme="light"] .send-btn {
+    background: linear-gradient(135deg, #6675ed, #9571e9) !important;
+    color: white !important;
+    border: none;
+    box-shadow: 0 5px 14px rgba(102,117,237,0.25);
+}
+
+/* Attachment button */
+:root[data-theme="light"] #attachBtn {
+    color: #5865d9 !important;
+}
+
+/* Settings and profile screens */
+:root[data-theme="light"] #settingsModal,
+:root[data-theme="light"] #accountProfileModal,
+:root[data-theme="light"] #settingsSubpage {
+    background: rgba(246,248,255,0.96) !important;
+    color: #20243a !important;
+}
+
+:root[data-theme="light"] .theme-option {
+    background: rgba(255,255,255,0.85) !important;
+    color: #252b43 !important;
+    border-color: #e1e6f5 !important;
+}
+
+:root[data-theme="light"] .theme-option.active {
+    border: 2px solid #6675ed !important;
+    background: #eef0ff !important;
+}
+
+/* General cards and menus */
+:root[data-theme="light"] .settings-card,
+:root[data-theme="light"] .settings-item,
+:root[data-theme="light"] .menu,
+:root[data-theme="light"] .attachment-menu {
+    background: rgba(255,255,255,0.88) !important;
+    color: #252b43 !important;
+    border-color: #e4e8f5 !important;
+    box-shadow: 0 5px 20px rgba(80,95,150,0.08);
+}
+
+/* Welcome text */
+:root[data-theme="light"] #welcome,
+:root[data-theme="light"] #welcome h1 {
+    color: #293453 !important;
+}
+
+:root[data-theme="light"] #welcome p {
+    color: #77819e !important;
+}
+
+/* Links */
+:root[data-theme="light"] a {
+    color: #5865d9;
+}
+
+/* Smooth theme transition */
+:root[data-theme="light"] body,
+:root[data-theme="light"] .sidebar,
+:root[data-theme="light"] .chat-form,
+:root[data-theme="light"] .msg-bubble {
+    transition: background 0.25s ease, color 0.25s ease,
+                border-color 0.25s ease;
+}
