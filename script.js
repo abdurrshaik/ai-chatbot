@@ -2971,6 +2971,42 @@ document.addEventListener("click", (event) => {
     settingsInfoMenu.hidden = true;
   }
 });
+// =====================================
+// ENTER TO SEND PREFERENCE
+// =====================================
+
+userInput?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing) {
+    return;
+  }
+
+  const savedPreference =
+    localStorage.getItem("ai_astra_enter_to_send");
+
+  // Default: Enter to send is ON.
+  const enterToSend =
+    savedPreference === null
+      ? true
+      : savedPreference === "true";
+
+  if (enterToSend && !event.shiftKey) {
+    event.preventDefault();
+
+    if (!isGenerating) {
+      chatForm?.requestSubmit();
+    }
+
+    return;
+  }
+
+  if (!enterToSend && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+
+    if (!isGenerating) {
+      chatForm?.requestSubmit();
+    }
+  }
+});
 
 // Chat form
 chatForm?.addEventListener("submit", (event) => {
