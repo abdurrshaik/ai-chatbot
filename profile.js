@@ -898,6 +898,127 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
 
             checkMicrophonePermission();
 
+                } else if (settingName === "Safety") {
+
+            const enhancedSafety =
+                localStorage.getItem("ai_astra_enhanced_safety") !== "false";
+
+            const contentWarnings =
+                localStorage.getItem("ai_astra_content_warnings") !== "false";
+
+            const safeReminders =
+                localStorage.getItem("ai_astra_safe_reminders") !== "false";
+
+            settingPage.innerHTML = `
+                <div style="max-width:700px;margin:auto;">
+
+                    <button id="settingBackBtn"
+                        style="padding:10px 16px;border-radius:10px;
+                        border:1px solid var(--astra-border);
+                        background:var(--astra-panel);
+                        color:var(--astra-text);cursor:pointer;">
+                        ← Back to Profile
+                    </button>
+
+                    <h2 style="margin-top:30px;">Safety</h2>
+
+                    <p style="color:var(--astra-muted);">
+                        Manage your AI Astra safety preferences.
+                    </p>
+
+                    <div style="margin-top:25px;display:grid;gap:15px;">
+
+                        <div class="profile-setting">
+                            <div>
+                                <strong>Enhanced safety</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Enable additional safety preferences.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="enhancedSafetyToggle"
+                                ${enhancedSafety ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                        <div class="profile-setting">
+                            <div>
+                                <strong>Sensitive content warnings</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Show warnings for potentially sensitive topics.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="contentWarningsToggle"
+                                ${contentWarnings ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                        <div class="profile-setting">
+                            <div>
+                                <strong>Safe usage reminders</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Show helpful reminders about using AI responsibly.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="safeRemindersToggle"
+                                ${safeReminders ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                    </div>
+
+                    <p id="safetySettingsStatus"
+                        style="color:var(--astra-muted);
+                        margin-top:20px;font-size:13px;">
+                        Your preferences are saved automatically.
+                    </p>
+
+                </div>
+            `;
+
+            document.body.appendChild(settingPage);
+
+            function saveSafetyPreference(key, value) {
+
+                localStorage.setItem(key, value);
+
+                document.getElementById(
+                    "safetySettingsStatus"
+                ).textContent = "Preference saved successfully.";
+            }
+
+            document.getElementById("enhancedSafetyToggle")
+                .addEventListener("change", event => {
+                    saveSafetyPreference(
+                        "ai_astra_enhanced_safety",
+                        event.target.checked
+                    );
+                });
+
+            document.getElementById("contentWarningsToggle")
+                .addEventListener("change", event => {
+                    saveSafetyPreference(
+                        "ai_astra_content_warnings",
+                        event.target.checked
+                    );
+                });
+
+            document.getElementById("safeRemindersToggle")
+                .addEventListener("change", event => {
+                    saveSafetyPreference(
+                        "ai_astra_safe_reminders",
+                        event.target.checked
+                    );
+                });
+
         } else {
 
             // OTHER SETTINGS - TEMPORARY PLACEHOLDER
