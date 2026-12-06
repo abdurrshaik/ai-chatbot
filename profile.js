@@ -1135,7 +1135,100 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
 
                     }
 
-                });   
+                });
+
+         } else if (settingName === "Storage") {
+
+    const guestHistoryKey = "ai_astra_guest_chats_v1";
+    const guestActiveKey = "ai_astra_guest_active_id_v1";
+
+    let guestChats = [];
+
+    try {
+        guestChats = JSON.parse(
+            localStorage.getItem(guestHistoryKey) || "[]"
+        );
+    } catch (error) {
+        console.error("Unable to read guest history:", error);
+    }
+
+    const storageBytes = new Blob([
+        JSON.stringify(guestChats)
+    ]).size;
+
+    const storageKB = (storageBytes / 1024).toFixed(2);
+
+    settingPage.innerHTML = `
+        <div class="setting-page-header">
+            <button id="settingBackBtn" class="setting-back-btn">
+                ←
+            </button>
+            <h2>Storage</h2>
+        </div>
+
+        <div class="setting-section">
+
+            <h3>Guest chat storage</h3>
+
+            <div class="setting-card">
+                <p>Saved conversations</p>
+                <strong>${guestChats.length}</strong>
+            </div>
+
+            <div class="setting-card">
+                <p>Estimated storage used</p>
+                <strong>${storageKB} KB</strong>
+            </div>
+
+            <p class="setting-description">
+                This estimate includes guest chat history stored
+                in this browser. It does not include Firebase storage.
+            </p>
+
+        </div>
+
+        <div class="setting-section">
+
+            <h3>Clear guest history</h3>
+
+            <p class="setting-description">
+                This permanently clears guest chat history from
+                this browser. Your signed-in Firebase conversations
+                will not be deleted.
+            </p>
+
+            <button id="clearGuestHistoryBtn" class="setting-danger-btn">
+                Clear guest chat history
+            </button>
+
+            <p id="storageSettingsStatus"
+               class="setting-description"
+               aria-live="polite"></p>
+
+        </div>
+    `;
+
+    document.body.appendChild(settingPage);
+
+    document.getElementById("clearGuestHistoryBtn")
+        .addEventListener("click", () => {
+
+            const confirmed = confirm(
+                "Are you sure you want to permanently clear guest chat history from this browser? Signed-in conversations will not be affected."
+            );
+
+            if (!confirmed) return;
+
+            localStorage.removeItem(guestHistoryKey);
+            localStorage.removeItem(guestActiveKey);
+
+            document.getElementById("storageSettingsStatus")
+                .textContent = "Guest chat history cleared.";
+
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        });   
 
         } else {
 
