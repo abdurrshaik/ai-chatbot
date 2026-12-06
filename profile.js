@@ -603,6 +603,127 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
             loadGuestUsage();
             loadAccountUsage();
 
+        } else if (settingName === "Notifications") {
+
+            const responseNotifications =
+                localStorage.getItem("ai_astra_response_notifications") !== "false";
+
+            const soundNotifications =
+                localStorage.getItem("ai_astra_sound_notifications") === "true";
+
+            const productUpdates =
+                localStorage.getItem("ai_astra_product_updates") === "true";
+
+            settingPage.innerHTML = `
+                <div style="max-width:700px;margin:auto;">
+
+                    <button id="settingBackBtn"
+                        style="padding:10px 16px;border-radius:10px;
+                        border:1px solid var(--astra-border);
+                        background:var(--astra-panel);
+                        color:var(--astra-text);cursor:pointer;">
+                        ← Back to Profile
+                    </button>
+
+                    <h2 style="margin-top:30px;">Notifications</h2>
+
+                    <p style="color:var(--astra-muted);">
+                        Manage your AI Astra notification preferences.
+                    </p>
+
+                    <div style="margin-top:25px;display:grid;gap:15px;">
+
+                        <div class="profile-setting">
+                            <div>
+                                <strong>Response notifications</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Enable notifications when AI responses are ready.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="responseNotificationsToggle"
+                                ${responseNotifications ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                        <div class="profile-setting">
+                            <div>
+                                <strong>Sound notifications</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Play a sound when a response arrives.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="soundNotificationsToggle"
+                                ${soundNotifications ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                        <div class="profile-setting">
+                            <div>
+                                <strong>Product updates</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Receive announcements about new features.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="productUpdatesToggle"
+                                ${productUpdates ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                    </div>
+
+                    <p id="notificationSettingsStatus"
+                        style="color:var(--astra-muted);
+                        margin-top:20px;font-size:13px;">
+                        Your preferences are saved automatically.
+                    </p>
+
+                </div>
+            `;
+
+            document.body.appendChild(settingPage);
+
+            function saveNotificationPreference(key, value) {
+
+                localStorage.setItem(key, value);
+
+                document.getElementById(
+                    "notificationSettingsStatus"
+                ).textContent = "Preference saved successfully.";
+            }
+
+            document.getElementById("responseNotificationsToggle")
+                .addEventListener("change", event => {
+                    saveNotificationPreference(
+                        "ai_astra_response_notifications",
+                        event.target.checked
+                    );
+                });
+
+            document.getElementById("soundNotificationsToggle")
+                .addEventListener("change", event => {
+                    saveNotificationPreference(
+                        "ai_astra_sound_notifications",
+                        event.target.checked
+                    );
+                });
+
+            document.getElementById("productUpdatesToggle")
+                .addEventListener("change", event => {
+                    saveNotificationPreference(
+                        "ai_astra_product_updates",
+                        event.target.checked
+                    );
+                });
+
         } else {
 
             // OTHER SETTINGS - TEMPORARY PLACEHOLDER
