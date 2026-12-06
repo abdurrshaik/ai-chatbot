@@ -252,6 +252,8 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
 
         const settingPage = document.createElement("div");
 
+        settingPage.id = "profileSettingPage";
+
         settingPage.style.cssText = `
             position: fixed;
             inset: 0;
@@ -262,33 +264,160 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
             color: var(--astra-text);
         `;
 
-        settingPage.innerHTML = `
-            <div style="max-width:700px;margin:auto;">
+        // GENERAL SETTINGS
+        if (settingName === "General") {
 
-                <button id="settingBackBtn"
-                    style="padding:10px 16px;border-radius:10px;
-                    border:1px solid var(--astra-border);
-                    background:var(--astra-panel);
-                    color:var(--astra-text);cursor:pointer;">
-                    ← Back to Profile
-                </button>
+            const enterToSend =
+                localStorage.getItem("ai_astra_enter_to_send") !== "false";
 
-                <h2 style="margin-top:30px;">
-                    ${settingName}
-                </h2>
+            const showTimestamps =
+                localStorage.getItem("ai_astra_show_timestamps") === "true";
 
-                <p style="color:var(--astra-muted);">
-                    ${settingName} settings will be configured here.
-                </p>
+            settingPage.innerHTML = `
+                <div style="max-width:700px;margin:auto;">
 
-            </div>
-        `;
+                    <button id="settingBackBtn"
+                        style="padding:10px 16px;border-radius:10px;
+                        border:1px solid var(--astra-border);
+                        background:var(--astra-panel);
+                        color:var(--astra-text);cursor:pointer;">
+                        ← Back to Profile
+                    </button>
 
-        document.body.appendChild(settingPage);
+                    <h2 style="margin-top:30px;">General</h2>
 
-        document.getElementById("settingBackBtn").addEventListener("click", () => {
-            settingPage.remove();
-        });
+                    <p style="color:var(--astra-muted);">
+                        Customize your general AI Astra preferences.
+                    </p>
+
+                    <div style="
+                        margin-top:25px;
+                        padding:18px;
+                        border:1px solid var(--astra-border);
+                        border-radius:14px;
+                        background:var(--astra-panel);
+                    ">
+
+                        <div style="display:flex;
+                            justify-content:space-between;
+                            align-items:center;
+                            gap:15px;">
+
+                            <div>
+                                <strong>Press Enter to send</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Use the Enter key to send messages.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="enterToSendToggle"
+                                ${enterToSend ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                    </div>
+
+                    <div style="
+                        margin-top:15px;
+                        padding:18px;
+                        border:1px solid var(--astra-border);
+                        border-radius:14px;
+                        background:var(--astra-panel);
+                    ">
+
+                        <div style="display:flex;
+                            justify-content:space-between;
+                            align-items:center;
+                            gap:15px;">
+
+                            <div>
+                                <strong>Show message timestamps</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Show the time when messages were sent.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="timestampsToggle"
+                                ${showTimestamps ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                    </div>
+
+                    <p id="generalSettingsStatus"
+                        style="color:var(--astra-muted);
+                        margin-top:20px;font-size:13px;">
+                        Your preferences are saved automatically.
+                    </p>
+
+                </div>
+            `;
+
+            document.body.appendChild(settingPage);
+
+            document.getElementById("enterToSendToggle")
+                .addEventListener("change", (event) => {
+
+                    localStorage.setItem(
+                        "ai_astra_enter_to_send",
+                        event.target.checked
+                    );
+
+                    document.getElementById(
+                        "generalSettingsStatus"
+                    ).textContent = "Preference saved successfully.";
+                });
+
+            document.getElementById("timestampsToggle")
+                .addEventListener("change", (event) => {
+
+                    localStorage.setItem(
+                        "ai_astra_show_timestamps",
+                        event.target.checked
+                    );
+
+                    document.getElementById(
+                        "generalSettingsStatus"
+                    ).textContent = "Preference saved successfully.";
+                });
+
+        } else {
+
+            // OTHER SETTINGS - TEMPORARY PLACEHOLDER
+
+            settingPage.innerHTML = `
+                <div style="max-width:700px;margin:auto;">
+
+                    <button id="settingBackBtn"
+                        style="padding:10px 16px;border-radius:10px;
+                        border:1px solid var(--astra-border);
+                        background:var(--astra-panel);
+                        color:var(--astra-text);cursor:pointer;">
+                        ← Back to Profile
+                    </button>
+
+                    <h2 style="margin-top:30px;">
+                        ${settingName}
+                    </h2>
+
+                    <p style="color:var(--astra-muted);">
+                        These settings will be implemented next.
+                    </p>
+
+                </div>
+            `;
+
+            document.body.appendChild(settingPage);
+        }
+
+        document.getElementById("settingBackBtn")
+            .addEventListener("click", () => {
+                settingPage.remove();
+            });
 
     });
 
