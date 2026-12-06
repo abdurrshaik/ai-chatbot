@@ -1578,7 +1578,7 @@ async function selectFirestoreChat(chatId) {
               ? "user"
               : "assistant",
           text: message.text || "",
-          images: [],
+          images: getMessageImages(message),
           sources: message.sources || [],
           metaNotice: message.metaNotice || "",
         }))
