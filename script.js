@@ -2877,8 +2877,12 @@ logoutBtn?.addEventListener(
 // =====================================
 
 // Open Settings from header or sidebar
-headerProfileBtn?.addEventListener("click", openProfile);
-sidebarProfileBtn?.addEventListener("click", openProfile);
+headerProfileBtn?.addEventListener("click", () => {
+    window.location.href = "./profile.html";
+});
+sidebarProfileBtn?.addEventListener("click", () => {
+    window.location.href = "./profile.html";
+});
 
 // Settings -> Account Profile
 settingsAccountBtn?.addEventListener("click", openAccountProfile);
