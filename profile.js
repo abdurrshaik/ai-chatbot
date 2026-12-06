@@ -11,7 +11,8 @@ import {
 
 import {
     onAuthStateChanged,
-    signOut
+    signOut,
+    sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 
 
@@ -1018,6 +1019,123 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
                         event.target.checked
                     );
                 });
+
+                 } else if (settingName === "Security and login") {
+
+            const user = auth.currentUser;
+
+            settingPage.innerHTML = `
+                <div style="max-width:700px;margin:auto;">
+
+                    <button id="settingBackBtn"
+                        style="padding:10px 16px;border-radius:10px;
+                        border:1px solid var(--astra-border);
+                        background:var(--astra-panel);
+                        color:var(--astra-text);cursor:pointer;">
+                        ← Back to Profile
+                    </button>
+
+                    <h2 style="margin-top:30px;">
+                        Security and login
+                    </h2>
+
+                    <p style="color:var(--astra-muted);">
+                        Manage your AI Astra account security.
+                    </p>
+
+                    <div style="margin-top:25px;padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;background:var(--astra-panel);">
+
+                        <strong>📧 Account email</strong>
+
+                        <p style="color:var(--astra-muted);
+                            margin-top:8px;overflow-wrap:anywhere;">
+                            ${user?.email || "No email available"}
+                        </p>
+
+                    </div>
+
+                    <div style="margin-top:15px;padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;background:var(--astra-panel);">
+
+                        <strong>🔐 Password</strong>
+
+                        <p style="color:var(--astra-muted);
+                            font-size:13px;margin-top:8px;">
+                            Receive an email to reset your password.
+                        </p>
+
+                        <button id="resetPasswordBtn"
+                            style="margin-top:15px;padding:11px 16px;
+                            border:1px solid var(--astra-border);
+                            border-radius:10px;background:var(--astra-hover);
+                            color:var(--astra-text);cursor:pointer;">
+                            Send password reset email
+                        </button>
+
+                    </div>
+
+                    <div style="margin-top:15px;padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;background:var(--astra-panel);">
+
+                        <strong>🟢 Login status</strong>
+
+                        <p style="color:var(--astra-muted);
+                            margin-top:8px;">
+                            ${user ? "You are currently signed in." : "You are not signed in."}
+                        </p>
+
+                    </div>
+
+                    <p id="securitySettingsStatus"
+                        style="color:var(--astra-muted);
+                        margin-top:20px;font-size:13px;">
+                    </p>
+
+                </div>
+            `;
+
+            document.body.appendChild(settingPage);
+
+            document.getElementById("resetPasswordBtn")
+                .addEventListener("click", async () => {
+
+                    const status = document.getElementById(
+                        "securitySettingsStatus"
+                    );
+
+                    if (!user?.email) {
+                        status.textContent =
+                            "No registered email was found.";
+                        return;
+                    }
+
+                    const confirmed = confirm(
+                        "Send a password reset email to " + user.email + "?"
+                    );
+
+                    if (!confirmed) return;
+
+                    try {
+
+                        await sendPasswordResetEmail(auth, user.email);
+
+                        status.textContent =
+                            "Password reset email sent. Please check your inbox.";
+
+                    } catch (error) {
+
+                        console.error("Password reset error:", error);
+
+                        status.textContent =
+                            "Unable to send the reset email. Please try again.";
+
+                    }
+
+                });   
 
         } else {
 
