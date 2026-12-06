@@ -13,53 +13,260 @@
         const savedTheme = localStorage.getItem("ai_astra_theme") || "dark";
         document.documentElement.setAttribute("data-theme", savedTheme);
     </script>
+
+    <style>
+        /* =====================================
+           PROFILE PAGE BASE STYLES
+        ===================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            width: 100%;
+            min-height: 100%;
+            height: auto !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+        }
+
+        body.profile-body {
+            display: block !important;
+            position: static !important;
+            width: 100%;
+            min-width: 0;
+            min-height: 100vh;
+            height: auto !important;
+            max-height: none !important;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: auto;
+            background: var(--astra-bg, #0b0d12);
+            color: var(--astra-text, #f3f4f6);
+            font-family: Arial, sans-serif;
+        }
+
+        /* =====================================
+           PROFILE PAGE LAYOUT
+        ===================================== */
+
+        .profile-page {
+            position: relative !important;
+            display: block !important;
+            width: 100%;
+            max-width: 850px;
+            min-height: 100vh;
+            height: auto !important;
+            max-height: none !important;
+            margin: 0 auto;
+            padding: 25px 20px 80px;
+            overflow: visible !important;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .back-button {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--astra-border);
+            border-radius: 12px;
+            background: var(--astra-panel);
+            color: var(--astra-text);
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .profile-header h1 {
+            font-size: 23px;
+            margin: 0;
+        }
+
+        /* =====================================
+           PROFILE ACCOUNT CARD
+        ===================================== */
+
+        .profile-card {
+            padding: 28px;
+            border: 1px solid var(--astra-border);
+            border-radius: 22px;
+            background: var(--astra-panel);
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .profile-avatar {
+            width: 95px;
+            height: 95px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #5865e9, #a855f7);
+            color: white;
+            font-size: 34px;
+            font-weight: bold;
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-card h2 {
+            margin: 10px 0 5px;
+            font-size: 22px;
+        }
+
+        .profile-card p {
+            margin: 0;
+            color: var(--astra-muted);
+            overflow-wrap: anywhere;
+        }
+
+        /* =====================================
+           PROFILE SETTINGS
+        ===================================== */
+
+        .profile-section-title {
+            font-size: 17px;
+            margin: 28px 5px 13px;
+        }
+
+        .profile-settings {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+
+        .profile-setting {
+            flex-shrink: 0;
+            width: 100%;
+            min-height: 62px;
+            padding: 14px 17px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border: 1px solid var(--astra-border);
+            border-radius: 15px;
+            background: var(--astra-panel);
+            color: var(--astra-text);
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+
+        .profile-setting:hover {
+            background: var(--astra-hover);
+        }
+
+        .setting-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .setting-icon {
+            font-size: 21px;
+        }
+
+        .setting-arrow {
+            color: var(--astra-muted);
+            font-size: 20px;
+        }
+
+        /* =====================================
+           LOG OUT BUTTON
+        ===================================== */
+
+        .logout-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 30px;
+            border: 1px solid #ef4444;
+            border-radius: 14px;
+            background: transparent;
+            color: #ef4444;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        #profileStatus {
+            margin-top: 15px;
+            color: var(--astra-muted);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* =====================================
+           MOBILE RESPONSIVE DESIGN
+        ===================================== */
+
+        @media (max-width: 600px) {
+            .profile-page {
+                width: 100%;
+                padding: 18px 14px 90px;
+                min-height: 100vh;
+            }
+
+            .profile-card {
+                padding: 23px 15px;
+            }
+
+            .profile-header {
+                margin-bottom: 28px;
+            }
+
+            .profile-header h1 {
+                font-size: 21px;
+            }
+
+            .profile-setting {
+                min-height: 60px;
+            }
+        }
     </style>
-    /* MOBILE PROFILE PAGE SCROLL FIX */
-
-html,
-body {
-    width: 100% !important;
-    height: auto !important;
-    min-height: 100% !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-}
-
-body {
-    display: block !important;
-    position: static !important;
-}
-
-.profile-page {
-    position: relative !important;
-    width: 100%;
-    min-height: 100vh;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding-bottom: 80px !important;
-}
-
-.profile-settings {
-    overflow: visible !important;
-}
-
-.profile-setting {
-    touch-action: pan-y;
-}
 </head>
 
-<body>
+<body class="profile-body">
 
     <main class="profile-page">
 
         <header class="profile-header">
-            <button class="back-button" id="backToChatBtn" aria-label="Back to chat">
+
+            <button
+                class="back-button"
+                id="backToChatBtn"
+                aria-label="Back to chat"
+                type="button"
+            >
                 ←
             </button>
 
             <h1>AI Astra Profile</h1>
+
         </header>
 
         <section class="profile-card">
@@ -78,19 +285,29 @@ body {
 
         <section class="profile-settings">
 
-            <button class="profile-setting" id="switchAccountBtn">
+            <button
+                class="profile-setting"
+                id="switchAccountBtn"
+                type="button"
+            >
                 <span class="setting-left">
                     <span class="setting-icon">👤</span>
                     <span>Switch account</span>
                 </span>
+
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" id="customizeAstraBtn">
+            <button
+                class="profile-setting"
+                id="customizeAstraBtn"
+                type="button"
+            >
                 <span class="setting-left">
                     <span class="setting-icon">🎨</span>
                     <span>Customize AI Astra</span>
                 </span>
+
                 <span class="setting-arrow">›</span>
             </button>
 
@@ -100,7 +317,7 @@ body {
 
         <section class="profile-settings">
 
-            <button class="profile-setting" data-profile-setting="General">
+            <button class="profile-setting" data-profile-setting="General" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">⚙️</span>
                     <span>General</span>
@@ -108,7 +325,7 @@ body {
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" data-profile-setting="Usage and limits">
+            <button class="profile-setting" data-profile-setting="Usage and limits" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">📊</span>
                     <span>Usage and limits</span>
@@ -116,7 +333,7 @@ body {
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" data-profile-setting="Notifications">
+            <button class="profile-setting" data-profile-setting="Notifications" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">🔔</span>
                     <span>Notifications</span>
@@ -124,7 +341,7 @@ body {
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" data-profile-setting="Voice">
+            <button class="profile-setting" data-profile-setting="Voice" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">🎙️</span>
                     <span>Voice</span>
@@ -132,7 +349,7 @@ body {
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" data-profile-setting="Safety">
+            <button class="profile-setting" data-profile-setting="Safety" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">🛡️</span>
                     <span>Safety</span>
@@ -140,7 +357,7 @@ body {
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" data-profile-setting="Security and login">
+            <button class="profile-setting" data-profile-setting="Security and login" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">🔐</span>
                     <span>Security and login</span>
@@ -148,7 +365,7 @@ body {
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" data-profile-setting="Storage">
+            <button class="profile-setting" data-profile-setting="Storage" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">💾</span>
                     <span>Storage</span>
@@ -156,7 +373,7 @@ body {
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" data-profile-setting="Privacy center">
+            <button class="profile-setting" data-profile-setting="Privacy center" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">🔒</span>
                     <span>Privacy center</span>
@@ -164,7 +381,7 @@ body {
                 <span class="setting-arrow">›</span>
             </button>
 
-            <button class="profile-setting" data-profile-setting="History and data">
+            <button class="profile-setting" data-profile-setting="History and data" type="button">
                 <span class="setting-left">
                     <span class="setting-icon">🕘</span>
                     <span>History and data</span>
@@ -174,7 +391,11 @@ body {
 
         </section>
 
-        <button class="logout-button" id="profileLogoutBtn">
+        <button
+            class="logout-button"
+            id="profileLogoutBtn"
+            type="button"
+        >
             Log Out
         </button>
 
