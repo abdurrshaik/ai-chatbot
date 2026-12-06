@@ -1138,7 +1138,10 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
 
                 });
 
-                 } else if (settingName === "Storage") {
+                 } else if (
+                     settingName === "Storage" ||
+                     settingName === "History and data"
+                  ) {
 
             // =====================================
             // HISTORY AND DATA
