@@ -6,9 +6,10 @@ import { auth, db } from "./firebase.js";
 
 import {
     collection,
-    getDocs
+    doc,
+    getDocs,
+    deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
-
 import {
     onAuthStateChanged,
     signOut,
@@ -1137,114 +1138,619 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
 
                 });
 
-         } else if (settingName === "Storage") {
+                 } else if (settingName === "Storage") {
 
-    const guestHistoryKey = "ai_astra_guest_chats_v1";
-    const guestActiveKey = "ai_astra_guest_active_id_v1";
+            // =====================================
+            // HISTORY AND DATA
+            // =====================================
 
-    let guestChats = [];
+            const guestHistoryKey =
+                "ai_astra_guest_chats_v1";
 
-    try {
-        guestChats = JSON.parse(
-            localStorage.getItem(guestHistoryKey) || "[]"
-        );
-    } catch (error) {
-        console.error("Unable to read guest history:", error);
-    }
+            const guestActiveKey =
+                "ai_astra_guest_active_id_v1";
 
-    const storageBytes = new Blob([
-        JSON.stringify(guestChats)
-    ]).size;
+            let guestChats = [];
+            let accountChats = [];
 
-    const storageKB = (storageBytes / 1024).toFixed(2);
+            const statusMessage = (message) => {
+                const status = document.getElementById(
+                    "historyDataStatus"
+                );
 
-    settingPage.innerHTML = `
-        <div class="storage-page">
+                if (status) {
+                    status.textContent = message;
+                }
+            };
 
-            <div class="storage-header">
-                <button id="settingBackBtn" class="setting-back-btn">
-                    ←
-                </button>
+            // Read guest conversations
+            function loadGuestChats() {
+                try {
+                    const saved = JSON.parse(
+                        localStorage.getItem(guestHistoryKey) || "[]"
+                    );
 
-                <h2>Storage</h2>
-                <div class="storage-header-space"></div>
-            </div>
+                    return Array.isArray(saved) ? saved : [];
 
-            <div class="storage-intro">
-                <div class="storage-icon">💾</div>
-                <h3>Manage your storage</h3>
-                <p>View and manage your AI Astra guest chat history.</p>
-            </div>
+                } catch (error) {
+                    console.error(
+                        "Guest history error:",
+                        error
+                    );
 
-            <div class="storage-stats">
+                    return [];
+                }
+            }
 
-                <div class="storage-card">
-                    <div class="storage-card-icon">💬</div>
-                    <p>Saved conversations</p>
-                    <strong>${guestChats.length}</strong>
+            // Calculate history statistics
+            function calculateHistoryStats(chats) {
+
+                let conversations = chats.length;
+                let userMessages = 0;
+                let assistantMessages = 0;
+                let imageAttachments = 0;
+
+                chats.forEach(chat => {
+
+                    const messages = Array.isArray(chat.messages)
+                        ? chat.messages
+                        : [];
+
+                    messages.forEach(message => {
+
+                        if (message.role === "user") {
+                            userMessages++;
+                        }
+
+                        if (message.role === "assistant") {
+                            assistantMessages++;
+                        }
+
+                        if (Array.isArray(message.images)) {
+                            imageAttachments += message.images.length;
+                        }
+
+                    });
+
+                });
+
+                return {
+                    conversations,
+                    userMessages,
+                    assistantMessages,
+                    imageAttachments
+                };
+            }
+
+            // Format storage size
+            function formatStorage(bytes) {
+
+                if (bytes < 1024) {
+                    return bytes + " bytes";
+                }
+
+                if (bytes < 1024 * 1024) {
+                    return (bytes / 1024).toFixed(2) + " KB";
+                }
+
+                return (
+                    bytes / (1024 * 1024)
+                ).toFixed(2) + " MB";
+            }
+
+            // Display statistics
+            function displayHistoryStats(
+                elementId,
+                chats
+            ) {
+
+                const element = document.getElementById(elementId);
+
+                if (!element) return;
+
+                const stats = calculateHistoryStats(chats);
+
+                const storageSize = new Blob([
+                    JSON.stringify(chats)
+                ]).size;
+
+                element.innerHTML = `
+                    <div style="
+                        display:grid;
+                        grid-template-columns:repeat(2,minmax(0,1fr));
+                        gap:14px;
+                        margin-top:15px;
+                    ">
+
+                        <div>
+                            <strong>${stats.conversations}</strong>
+                            <p>Conversations</p>
+                        </div>
+
+                        <div>
+                            <strong>${stats.userMessages}</strong>
+                            <p>Messages sent</p>
+                        </div>
+
+                        <div>
+                            <strong>${stats.assistantMessages}</strong>
+                            <p>AI responses</p>
+                        </div>
+
+                        <div>
+                            <strong>${stats.imageAttachments}</strong>
+                            <p>Image attachments</p>
+                        </div>
+
+                        <div style="grid-column:1/-1;">
+                            <strong>${formatStorage(storageSize)}</strong>
+                            <p>Estimated storage used</p>
+                        </div>
+
+                    </div>
+                `;
+            }
+
+            // Load signed-in conversations
+            async function loadAccountChats() {
+
+                const user = auth.currentUser;
+
+                if (!user) {
+                    accountChats = [];
+                    return;
+                }
+
+                const chatsRef = collection(
+                    db,
+                    "users",
+                    user.uid,
+                    "chats"
+                );
+
+                const snapshot = await getDocs(chatsRef);
+
+                accountChats = snapshot.docs.map(chatDoc => ({
+                    id: chatDoc.id,
+                    ...chatDoc.data()
+                }));
+            }
+
+            // Refresh history information
+            async function refreshHistoryData() {
+
+                guestChats = loadGuestChats();
+
+                displayHistoryStats(
+                    "guestHistoryStats",
+                    guestChats
+                );
+
+                try {
+
+                    await loadAccountChats();
+
+                    displayHistoryStats(
+                        "accountHistoryStats",
+                        accountChats
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "Could not load account history:",
+                        error
+                    );
+
+                    document.getElementById(
+                        "accountHistoryStats"
+                    ).textContent =
+                        "Unable to load account history.";
+
+                }
+            }
+
+            // History page interface
+            settingPage.innerHTML = `
+
+                <div style="
+                    max-width:750px;
+                    margin:auto;
+                    padding-bottom:40px;
+                ">
+
+                    <div style="
+                        display:flex;
+                        align-items:center;
+                        gap:15px;
+                    ">
+
+                        <button
+                            id="settingBackBtn"
+                            class="setting-back-btn"
+                        >
+                            ←
+                        </button>
+
+                        <h2>History & Data</h2>
+
+                    </div>
+
+                    <p style="
+                        color:var(--astra-muted);
+                        margin-top:12px;
+                    ">
+                        View, export and manage your AI Astra
+                        conversation history.
+                    </p>
+
+
+                    <!-- SIGNED-IN HISTORY -->
+
+                    <div style="
+                        margin-top:25px;
+                        padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;
+                        background:var(--astra-panel);
+                    ">
+
+                        <h3>👤 Account history</h3>
+
+                        <p style="
+                            color:var(--astra-muted);
+                            font-size:13px;
+                        ">
+                            Conversations saved to your
+                            signed-in account.
+                        </p>
+
+                        <div id="accountHistoryStats">
+                            Loading account history...
+                        </div>
+
+                    </div>
+
+
+                    <!-- GUEST HISTORY -->
+
+                    <div style="
+                        margin-top:18px;
+                        padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;
+                        background:var(--astra-panel);
+                    ">
+
+                        <h3>👥 Guest history</h3>
+
+                        <p style="
+                            color:var(--astra-muted);
+                            font-size:13px;
+                        ">
+                            Conversations saved in this browser.
+                        </p>
+
+                        <div id="guestHistoryStats">
+                            Loading guest history...
+                        </div>
+
+                    </div>
+
+
+                    <!-- EXPORT DATA -->
+
+                    <div style="
+                        margin-top:20px;
+                        padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;
+                        background:var(--astra-panel);
+                    ">
+
+                        <h3>📥 Export your data</h3>
+
+                        <p style="
+                            color:var(--astra-muted);
+                            font-size:13px;
+                            margin-top:8px;
+                        ">
+                            Download your available guest and
+                            signed-in conversations as a JSON file.
+                        </p>
+
+                        <button
+                            id="exportHistoryBtn"
+                            style="
+                                margin-top:15px;
+                                padding:12px 18px;
+                                border:0;
+                                border-radius:10px;
+                                background:#4285f4;
+                                color:white;
+                                cursor:pointer;
+                                font-weight:600;
+                            "
+                        >
+                            Export chat history
+                        </button>
+
+                    </div>
+
+
+                    <!-- CLEAR GUEST HISTORY -->
+
+                    <div style="
+                        margin-top:20px;
+                        padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;
+                        background:var(--astra-panel);
+                    ">
+
+                        <h3>🗑️ Clear guest history</h3>
+
+                        <p style="
+                            color:var(--astra-muted);
+                            font-size:13px;
+                            margin-top:8px;
+                        ">
+                            Permanently delete guest conversations
+                            stored in this browser.
+                        </p>
+
+                        <button
+                            id="clearGuestHistoryBtn"
+                            class="setting-danger-btn"
+                        >
+                            Clear guest history
+                        </button>
+
+                    </div>
+
+
+                    <!-- CLEAR ACCOUNT HISTORY -->
+
+                    <div style="
+                        margin-top:20px;
+                        padding:20px;
+                        border:1px solid var(--astra-border);
+                        border-radius:15px;
+                        background:var(--astra-panel);
+                    ">
+
+                        <h3>⚠️ Clear account history</h3>
+
+                        <p style="
+                            color:var(--astra-muted);
+                            font-size:13px;
+                            margin-top:8px;
+                        ">
+                            Permanently delete all conversations
+                            saved to your signed-in account.
+                        </p>
+
+                        <button
+                            id="clearAccountHistoryBtn"
+                            class="setting-danger-btn"
+                        >
+                            Clear account history
+                        </button>
+
+                    </div>
+
+
+                    <p
+                        id="historyDataStatus"
+                        role="status"
+                        aria-live="polite"
+                        style="
+                            margin-top:20px;
+                            color:var(--astra-muted);
+                            font-size:13px;
+                        "
+                    ></p>
+
                 </div>
 
-                <div class="storage-card">
-                    <div class="storage-card-icon">📊</div>
-                    <p>Storage used</p>
-                    <strong>${storageKB} KB</strong>
-                </div>
+            `;
 
-            </div>
+            document.body.appendChild(settingPage);
 
-            <p class="storage-note">
-                Your storage estimate includes guest chat history
-                saved in this browser. Firebase conversations
-                are stored separately and are not included.
-            </p>
 
-            <div class="storage-danger-card">
-                <div class="storage-danger-heading">
-                    <span>🗑️</span>
-                    <h3>Clear guest history</h3>
-                </div>
+            // =====================================
+            // EXPORT CHAT HISTORY
+            // =====================================
 
-                <p>
-                    Permanently clear guest conversations stored
-                    in this browser. Your signed-in Firebase
-                    conversations will remain safe.
-                </p>
+            document.getElementById("exportHistoryBtn")
+                .addEventListener("click", async () => {
 
-                <button id="clearGuestHistoryBtn"
-                        class="setting-danger-btn">
-                    Clear guest chat history
-                </button>
+                    try {
 
-                <p id="storageSettingsStatus"
-                   class="storage-status"
-                   aria-live="polite"></p>
-            </div>
+                        await loadAccountChats();
 
-        </div>
-    `;
+                        guestChats = loadGuestChats();
 
-    document.body.appendChild(settingPage);
+                        const exportData = {
 
-    document.getElementById("clearGuestHistoryBtn")
-        .addEventListener("click", () => {
+                            application: "AI Astra",
 
-            const confirmed = confirm(
-                "Are you sure you want to permanently clear guest chat history from this browser? Signed-in conversations will not be affected."
-            );
+                            exportedAt: new Date().toISOString(),
 
-            if (!confirmed) return;
+                            account: auth.currentUser
+                                ? {
+                                    email: auth.currentUser.email || ""
+                                }
+                                : null,
 
-            localStorage.removeItem(guestHistoryKey);
-            localStorage.removeItem(guestActiveKey);
+                            guestChats: guestChats,
 
-            document.getElementById("storageSettingsStatus")
-                .textContent = "Guest chat history cleared.";
+                            accountChats: accountChats
 
-            setTimeout(() => {
-                location.reload();
-            }, 1000);
-        });
+                        };
 
+                        const blob = new Blob(
+                            [
+                                JSON.stringify(
+                                    exportData,
+                                    null,
+                                    2
+                                )
+                            ],
+                            {
+                                type: "application/json"
+                            }
+                        );
+
+                        const downloadURL =
+                            URL.createObjectURL(blob);
+
+                        const downloadLink =
+                            document.createElement("a");
+
+                        downloadLink.href = downloadURL;
+
+                        downloadLink.download =
+                            "AI-Astra-Chat-History.json";
+
+                        document.body.appendChild(downloadLink);
+
+                        downloadLink.click();
+
+                        downloadLink.remove();
+
+                        URL.revokeObjectURL(downloadURL);
+
+                        statusMessage(
+                            "Your chat history was exported successfully."
+                        );
+
+                    } catch (error) {
+
+                        console.error(
+                            "History export error:",
+                            error
+                        );
+
+                        statusMessage(
+                            "Could not export chat history."
+                        );
+
+                    }
+
+                });
+
+
+            // =====================================
+            // CLEAR GUEST HISTORY
+            // =====================================
+
+            document.getElementById("clearGuestHistoryBtn")
+                .addEventListener("click", () => {
+
+                    const confirmed = confirm(
+                        "Are you sure? This permanently deletes guest chat history from this browser."
+                    );
+
+                    if (!confirmed) return;
+
+                    localStorage.removeItem(guestHistoryKey);
+
+                    localStorage.removeItem(guestActiveKey);
+
+                    guestChats = [];
+
+                    displayHistoryStats(
+                        "guestHistoryStats",
+                        guestChats
+                    );
+
+                    statusMessage(
+                        "Guest chat history cleared successfully."
+                    );
+
+                });
+
+
+            // =====================================
+            // CLEAR SIGNED-IN HISTORY
+            // =====================================
+
+            document.getElementById("clearAccountHistoryBtn")
+                .addEventListener("click", async () => {
+
+                    const user = auth.currentUser;
+
+                    if (!user) {
+
+                        statusMessage(
+                            "Please sign in to manage account history."
+                        );
+
+                        return;
+                    }
+
+                    const confirmed = confirm(
+                        "Are you sure? This permanently deletes ALL conversations from your signed-in account. Export your data first if you want a copy."
+                    );
+
+                    if (!confirmed) return;
+
+                    try {
+
+                        const chatsRef = collection(
+                            db,
+                            "users",
+                            user.uid,
+                            "chats"
+                        );
+
+                        const snapshot = await getDocs(chatsRef);
+
+                        await Promise.all(
+                            snapshot.docs.map(chatDoc =>
+                                deleteDoc(
+                                    doc(
+                                        db,
+                                        "users",
+                                        user.uid,
+                                        "chats",
+                                        chatDoc.id
+                                    )
+                                )
+                            )
+                        );
+
+                        accountChats = [];
+
+                        displayHistoryStats(
+                            "accountHistoryStats",
+                            accountChats
+                        );
+
+                        statusMessage(
+                            "Account chat history cleared successfully."
+                        );
+
+                    } catch (error) {
+
+                        console.error(
+                            "Could not clear account history:",
+                            error
+                        );
+
+                        statusMessage(
+                            "Could not clear account history. Please try again."
+                        );
+
+                    }
+
+                });
+
+
+            // Load initial data
+            refreshHistoryData();
+            
                 } else if (settingName === "Privacy center") {
 
             const privacySections = [
