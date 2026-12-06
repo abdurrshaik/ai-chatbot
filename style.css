@@ -1,4 +1,4 @@
-
+ 
 /* =========================================
    GLOBAL
 ========================================= */
@@ -3060,4 +3060,64 @@ body {
 :root[data-theme="light"] .msg-bubble {
     transition: background 0.25s ease, color 0.25s ease,
                 border-color 0.25s ease;
+}
+
+/* =====================================
+   AI ASTRA - FIX LIGHT MODE SIDEBAR
+===================================== */
+
+/* NEW CHAT BUTTON */
+:root[data-theme="light"] #newChatBtn {
+    background: linear-gradient(135deg, #6578ed, #9275e9) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 5px 16px rgba(101, 120, 237, 0.20);
+}
+
+:root[data-theme="light"] #newChatBtn,
+:root[data-theme="light"] #newChatBtn span,
+:root[data-theme="light"] #newChatBtn i,
+:root[data-theme="light"] #newChatBtn svg {
+    color: #ffffff !important;
+    fill: #ffffff;
+}
+
+:root[data-theme="light"] #newChatBtn:hover {
+    background: linear-gradient(135deg, #5369df, #8062dc) !important;
+}
+
+/* CHAT HISTORY - NORMAL */
+:root[data-theme="light"] #chatHistory,
+:root[data-theme="light"] #chatHistory > * {
+    background-color: transparent;
+    color: #303957 !important;
+}
+
+/* SELECTED CHAT */
+:root[data-theme="light"] #chatHistory .active,
+:root[data-theme="light"] #chatHistory .selected,
+:root[data-theme="light"] #chatHistory [aria-current="true"] {
+    background: rgba(111, 128, 235, 0.18) !important;
+    color: #29365f !important;
+    border: 1px solid rgba(111, 128, 235, 0.18) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+/* REMOVE BLACK TOUCH / FOCUS BACKGROUND */
+:root[data-theme="light"] #chatHistory button:active,
+:root[data-theme="light"] #chatHistory button:focus,
+:root[data-theme="light"] #chatHistory button:focus-visible,
+:root[data-theme="light"] #chatHistory > *:focus-within {
+    background: rgba(111, 128, 235, 0.18) !important;
+    color: #29365f !important;
+    outline: none;
+    box-shadow: none !important;
+}
+
+/* HISTORY HOVER */
+:root[data-theme="light"] #chatHistory button:hover,
+:root[data-theme="light"] #chatHistory > *:hover {
+    background: rgba(111, 128, 235, 0.12) !important;
+    color: #29365f !important;
 }
