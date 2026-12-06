@@ -3318,3 +3318,27 @@ body {
 :root[data-theme="light"] #openLoginBtn {
     transition: background 0.2s ease, color 0.2s ease;
 }
+/* =====================================
+   AI ASTRA - LOGIN CLOSE BUTTON FIX
+===================================== */
+
+:root[data-theme="light"] #authModal button[aria-label="Close"],
+:root[data-theme="light"] #authModal .close-btn,
+:root[data-theme="light"] #authModal .modal-close,
+:root[data-theme="light"] #authModal .close-modal {
+    background: transparent !important;
+    color: #5865a8 !important;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme="light"] #authModal button[aria-label="Close"]:active,
+:root[data-theme="light"] #authModal .close-btn:active,
+:root[data-theme="light"] #authModal .modal-close:active,
+:root[data-theme="light"] #authModal .close-modal:active {
+    background: #e4eaff !important;
+    color: #3545a0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
