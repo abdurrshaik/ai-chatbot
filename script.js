@@ -684,6 +684,30 @@ function createMessageElement(message) {
 
     row.appendChild(bubble);
 
+    // Display message timestamp when enabled
+    const showTimestamps =
+        localStorage.getItem("ai_astra_show_timestamps") === "true";
+
+    if (showTimestamps && message.timestamp) {
+        const timestamp = document.createElement("div");
+
+        timestamp.className = "msg-timestamp";
+
+        timestamp.textContent = new Date(
+            message.timestamp
+        ).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+        timestamp.style.fontSize = "11px";
+        timestamp.style.opacity = "0.65";
+        timestamp.style.marginTop = "5px";
+        timestamp.style.textAlign = isUser ? "right" : "left";
+
+        row.appendChild(timestamp);
+    }
+
     return row;
 }
 function renderMessages(messages) {
@@ -1076,22 +1100,25 @@ function saveGuestMessagePair(
 
     chats.unshift(existing);
   }
+
   // Update title when Gemini generates a new one.
-if (generatedTitle) {
-  existing.title = generatedTitle;
-}
+  if (generatedTitle) {
+    existing.title = generatedTitle;
+  }
 
   existing.messages.push(
     {
       role: "user",
       text: userMessage.text || "",
       images: getMessageImages(userMessage),
+      timestamp: userMessage.timestamp || now,
     },
     {
       role: "assistant",
       text: assistantMessage.text || "",
       sources: assistantMessage.sources || [],
       metaNotice: assistantMessage.metaNotice || "",
+      timestamp: assistantMessage.timestamp || now,
     }
   );
 
@@ -1107,7 +1134,6 @@ if (generatedTitle) {
 
   renderGuestHistorySidebar();
 }
-
 function renderGuestHistorySidebar() {
   if (!chatHistoryEl) return;
 
@@ -1404,33 +1430,36 @@ async function saveFirestoreMessagePair(
   let oldMessages = [];
 
   let title =
-  generatedTitle ||
-  createFallbackChatTitle(userMessage);
+    generatedTitle ||
+    createFallbackChatTitle(userMessage);
 
-if (snapshot.exists()) {
-  const data = snapshot.data();
+  if (snapshot.exists()) {
+    const data = snapshot.data();
 
-  oldMessages = Array.isArray(data.messages)
-    ? data.messages
-    : [];
+    oldMessages = Array.isArray(data.messages)
+      ? data.messages
+      : [];
 
-  // Keep the old title if Gemini did not generate a new one.
-  if (!generatedTitle) {
-    title = data.title || title;
+    // Keep the old title if Gemini did not generate a new one.
+    if (!generatedTitle) {
+      title = data.title || title;
+    }
   }
-}
 
   const updatedMessages = [
     ...oldMessages,
     {
       role: "user",
       text: userMessage.text || "",
+      images: getMessageImages(userMessage),
+      timestamp: userMessage.timestamp || Date.now(),
     },
     {
       role: "assistant",
       text: assistantMessage.text || "",
       sources: assistantMessage.sources || [],
       metaNotice: assistantMessage.metaNotice || "",
+      timestamp: assistantMessage.timestamp || Date.now(),
     },
   ];
 
@@ -1444,7 +1473,6 @@ if (snapshot.exists()) {
     { merge: true }
   );
 }
-
 async function deleteFirestoreChat(chatId) {
   if (!currentUser) return;
 
@@ -1875,10 +1903,11 @@ async function sendPrompt(rawText) {
   clearPendingImages();
 
   const userMessage = {
-    role: "user",
-    text,
-    images: attachedImages,
-  };
+  role: "user",
+  text,
+  images: attachedImages,
+  timestamp: Date.now(),
+};
 
   currentMessages.push(userMessage);
 
@@ -1938,18 +1967,19 @@ async function sendPrompt(rawText) {
     }
 
     const assistantMessage = {
-      role: "assistant",
-      text:
-        typeof data.reply === "string"
-          ? data.reply
-          : "Sorry, I could not generate a response.",
-      sources: Array.isArray(data.sources)
-        ? data.sources
-        : [],
-      metaNotice: data.notice || "",
-    };
+  role: "assistant",
+  text:
+    typeof data.reply === "string"
+      ? data.reply
+      : "Sorry, I could not generate a response.",
+  sources: Array.isArray(data.sources)
+    ? data.sources
+    : [],
+  metaNotice: data.notice || "",
+  timestamp: Date.now(),
+};
 
-   currentMessages.push(assistantMessage);
+currentMessages.push(assistantMessage);
 
 appendMessageToView(assistantMessage);
 
