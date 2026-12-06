@@ -3235,3 +3235,86 @@ body {
 :root[data-theme="light"] #chatHistory .history-item.active {
     background-color: #dfe6ff !important;
 }
+
+/* =====================================
+   AI ASTRA - AUTHENTICATION LIGHT THEME
+===================================== */
+
+/* Login / Sign-in screen */
+:root[data-theme="light"] #authModal {
+    color: #252b43 !important;
+    background: rgba(235, 241, 255, 0.97);
+}
+
+/* Login form */
+:root[data-theme="light"] #authForm {
+    color: #252b43 !important;
+}
+
+/* Login headings and labels */
+:root[data-theme="light"] #authModal h1,
+:root[data-theme="light"] #authModal h2,
+:root[data-theme="light"] #authModal h3,
+:root[data-theme="light"] #authModal label,
+:root[data-theme="light"] #authModal p {
+    color: #303957 !important;
+}
+
+/* Login input fields */
+:root[data-theme="light"] #authModal input {
+    background: #ffffff !important;
+    color: #252b43 !important;
+    border: 1px solid #dce3f5 !important;
+    border-radius: 12px;
+}
+
+:root[data-theme="light"] #authModal input::placeholder {
+    color: #929bb0 !important;
+}
+
+/* Sign In and Log In buttons */
+:root[data-theme="light"] #loginBtn,
+:root[data-theme="light"] #signUpBtn,
+:root[data-theme="light"] #openSignInBtn,
+:root[data-theme="light"] #openLoginBtn {
+    background: linear-gradient(135deg, #6578ed, #9275e9) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(101, 120, 237, 0.18);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Google Sign In */
+:root[data-theme="light"] #googleSignInBtn {
+    background: #ffffff !important;
+    color: #303957 !important;
+    border: 1px solid #dce3f5 !important;
+    border-radius: 12px;
+}
+
+/* Prevent black touch and focus effects */
+:root[data-theme="light"] #authModal button:active,
+:root[data-theme="light"] #authModal button:focus,
+:root[data-theme="light"] #authModal button:focus-visible,
+:root[data-theme="light"] #openSignInBtn:active,
+:root[data-theme="light"] #openLoginBtn:active {
+    outline: none !important;
+    box-shadow: 0 5px 15px rgba(101, 120, 237, 0.18) !important;
+}
+
+/* Button hover */
+:root[data-theme="light"] #loginBtn:hover,
+:root[data-theme="light"] #signUpBtn:hover,
+:root[data-theme="light"] #openSignInBtn:hover,
+:root[data-theme="light"] #openLoginBtn:hover {
+    background: linear-gradient(135deg, #5369df, #8062dc) !important;
+    color: #ffffff !important;
+}
+
+/* Smooth transitions */
+:root[data-theme="light"] #authModal button,
+:root[data-theme="light"] #openSignInBtn,
+:root[data-theme="light"] #openLoginBtn {
+    transition: background 0.2s ease, color 0.2s ease;
+}
