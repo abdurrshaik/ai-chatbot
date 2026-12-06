@@ -1528,20 +1528,23 @@ body {
     --astra-card: #151821;
 }
 
-/* Light mode */
+/* =====================================
+   AI ASTRA - PASTEL LIGHT THEME
+===================================== */
+
 :root[data-theme="light"] {
     color-scheme: light;
 
-    --astra-bg: #ffffff;
-    --astra-panel: #f7f7f8;
-    --astra-sidebar: #f0f0f0;
-    --astra-border: #e5e7eb;
-    --astra-text: #202123;
-    --astra-muted: #6b7280;
-    --astra-input: #ffffff;
-    --astra-hover: #e5e7eb;
-    --astra-blue: #2563eb;
-    --astra-card: #ffffff;
+    --astra-bg: #eaf2ff;
+    --astra-panel: rgba(255, 255, 255, 0.78);
+    --astra-sidebar: rgba(239, 243, 255, 0.92);
+    --astra-border: rgba(255, 255, 255, 0.85);
+    --astra-text: #20243a;
+    --astra-muted: #69738d;
+    --astra-input: rgba(255, 255, 255, 0.9);
+    --astra-hover: #e4eaff;
+    --astra-blue: #5865e9;
+    --astra-card: rgba(255, 255, 255, 0.75);
 }
 
 body {
