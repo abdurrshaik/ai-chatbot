@@ -1159,51 +1159,66 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
     const storageKB = (storageBytes / 1024).toFixed(2);
 
     settingPage.innerHTML = `
-        <div class="setting-page-header">
-            <button id="settingBackBtn" class="setting-back-btn">
-                ←
-            </button>
-            <h2>Storage</h2>
-        </div>
+        <div class="storage-page">
 
-        <div class="setting-section">
+            <div class="storage-header">
+                <button id="settingBackBtn" class="setting-back-btn">
+                    ←
+                </button>
 
-            <h3>Guest chat storage</h3>
-
-            <div class="setting-card">
-                <p>Saved conversations</p>
-                <strong>${guestChats.length}</strong>
+                <h2>Storage</h2>
+                <div class="storage-header-space"></div>
             </div>
 
-            <div class="setting-card">
-                <p>Estimated storage used</p>
-                <strong>${storageKB} KB</strong>
+            <div class="storage-intro">
+                <div class="storage-icon">💾</div>
+                <h3>Manage your storage</h3>
+                <p>View and manage your AI Astra guest chat history.</p>
             </div>
 
-            <p class="setting-description">
-                This estimate includes guest chat history stored
-                in this browser. It does not include Firebase storage.
+            <div class="storage-stats">
+
+                <div class="storage-card">
+                    <div class="storage-card-icon">💬</div>
+                    <p>Saved conversations</p>
+                    <strong>${guestChats.length}</strong>
+                </div>
+
+                <div class="storage-card">
+                    <div class="storage-card-icon">📊</div>
+                    <p>Storage used</p>
+                    <strong>${storageKB} KB</strong>
+                </div>
+
+            </div>
+
+            <p class="storage-note">
+                Your storage estimate includes guest chat history
+                saved in this browser. Firebase conversations
+                are stored separately and are not included.
             </p>
 
-        </div>
+            <div class="storage-danger-card">
+                <div class="storage-danger-heading">
+                    <span>🗑️</span>
+                    <h3>Clear guest history</h3>
+                </div>
 
-        <div class="setting-section">
+                <p>
+                    Permanently clear guest conversations stored
+                    in this browser. Your signed-in Firebase
+                    conversations will remain safe.
+                </p>
 
-            <h3>Clear guest history</h3>
+                <button id="clearGuestHistoryBtn"
+                        class="setting-danger-btn">
+                    Clear guest chat history
+                </button>
 
-            <p class="setting-description">
-                This permanently clears guest chat history from
-                this browser. Your signed-in Firebase conversations
-                will not be deleted.
-            </p>
-
-            <button id="clearGuestHistoryBtn" class="setting-danger-btn">
-                Clear guest chat history
-            </button>
-
-            <p id="storageSettingsStatus"
-               class="setting-description"
-               aria-live="polite"></p>
+                <p id="storageSettingsStatus"
+                   class="storage-status"
+                   aria-live="polite"></p>
+            </div>
 
         </div>
     `;
@@ -1228,7 +1243,7 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
             setTimeout(() => {
                 location.reload();
             }, 1000);
-        });   
+        });
 
         } else {
 
