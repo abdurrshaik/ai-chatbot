@@ -3357,3 +3357,178 @@ body {
 .setting-danger-btn:hover {
     background: rgba(220, 53, 69, 0.1);
 }
+
+/* ================================
+   STORAGE SETTINGS PAGE
+================================ */
+
+.storage-page {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 25px;
+    box-sizing: border-box;
+}
+
+.storage-header {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.storage-header h2 {
+    text-align: center;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.storage-header-space {
+    width: 40px;
+}
+
+.storage-intro {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.storage-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.storage-intro h3 {
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+.storage-intro p {
+    color: var(--text-secondary, #999);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.storage-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.storage-card {
+    padding: 24px 18px;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 16px;
+    background: var(--card-bg, rgba(128,128,128,0.06));
+    text-align: center;
+}
+
+.storage-card-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.storage-card p {
+    color: var(--text-secondary, #999);
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.storage-card strong {
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.storage-note {
+    padding: 15px;
+    border-radius: 12px;
+    background: rgba(80, 140, 255, 0.08);
+    color: var(--text-secondary, #999);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.storage-danger-card {
+    padding: 22px;
+    border: 1px solid rgba(220, 53, 69, 0.35);
+    border-radius: 16px;
+    background: rgba(220, 53, 69, 0.04);
+}
+
+.storage-danger-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.storage-danger-heading span {
+    font-size: 23px;
+}
+
+.storage-danger-heading h3 {
+    font-size: 17px;
+    margin: 0;
+}
+
+.storage-danger-card > p {
+    color: var(--text-secondary, #999);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 12px 0 18px;
+}
+
+.setting-danger-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid #dc3545;
+    border-radius: 10px;
+    background: transparent;
+    color: #dc3545;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.setting-danger-btn:hover {
+    background: rgba(220, 53, 69, 0.12);
+}
+
+.storage-status {
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+    .storage-page {
+        padding: 18px;
+    }
+
+    .storage-header {
+        margin-bottom: 28px;
+    }
+
+    .storage-header h2 {
+        font-size: 22px;
+    }
+
+    .storage-stats {
+        gap: 10px;
+    }
+
+    .storage-card {
+        padding: 18px 10px;
+    }
+
+    .storage-card strong {
+        font-size: 23px;
+    }
+
+    .storage-danger-card {
+        padding: 17px;
+    }
+}
