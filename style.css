@@ -2859,3 +2859,55 @@ body {
   color: var(--astra-blue);
   font-weight: bold;
 }
+
+/* =====================================
+   AI ASTRA - PASTEL LIGHT BACKGROUND
+===================================== */
+
+:root[data-theme="light"] body {
+    background:
+        linear-gradient(
+            135deg,
+            #d9edff 0%,
+            #e9e5ff 50%,
+            #f4dcff 100%
+        ) !important;
+}
+
+:root[data-theme="light"] .app {
+    background: transparent !important;
+}
+
+:root[data-theme="light"] main {
+    background: transparent !important;
+}
+
+/* Sidebar */
+:root[data-theme="light"] .sidebar {
+    background: rgba(239, 243, 255, 0.88) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+}
+
+/* Chat area */
+:root[data-theme="light"] #messages {
+    background: transparent !important;
+}
+
+/* Welcome screen */
+:root[data-theme="light"] #welcome {
+    color: #20243a;
+}
+
+/* Chat composer */
+:root[data-theme="light"] .chat-form {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 30px rgba(89, 100, 180, 0.12);
+    backdrop-filter: blur(20px);
+}
+
+:root[data-theme="light"] .chat-input {
+    background: rgba(255, 255, 255, 0.9) !important;
+    color: #20243a !important;
+}
