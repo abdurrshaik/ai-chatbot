@@ -1245,6 +1245,260 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
             }, 1000);
         });
 
+                } else if (settingName === "Privacy center") {
+
+            const privacySections = [
+                {
+                    id: "archived",
+                    icon: "📁",
+                    title: "Archived Chats",
+                    description: "View, restore and manage your private archived conversations."
+                },
+                {
+                    id: "lock",
+                    icon: "🔐",
+                    title: "App Lock",
+                    description: "Set a private password and manage automatic locking."
+                },
+                {
+                    id: "chat",
+                    icon: "💬",
+                    title: "Chat Privacy",
+                    description: "Manage your conversations and chat history preferences."
+                },
+                {
+                    id: "data",
+                    icon: "🗂️",
+                    title: "Data Management",
+                    description: "Review, export and manage your saved data."
+                },
+                {
+                    id: "account",
+                    icon: "👤",
+                    title: "Account Data",
+                    description: "Review information associated with your AI Astra account."
+                },
+                {
+                    id: "security",
+                    icon: "🛡️",
+                    title: "Security & Encryption",
+                    description: "Learn how private archives will be protected."
+                },
+                {
+                    id: "information",
+                    icon: "ℹ️",
+                    title: "Privacy Information",
+                    description: "Understand how AI Astra handles your information."
+                }
+            ];
+
+            settingPage.innerHTML = `
+                <div class="privacy-center-page">
+
+                    <div class="privacy-center-header">
+
+                        <button id="settingBackBtn"
+                            class="privacy-back-btn">
+                            ←
+                        </button>
+
+                        <h2>Privacy Center</h2>
+
+                    </div>
+
+                    <div class="privacy-center-intro">
+
+                        <div class="privacy-center-shield">
+                            🛡️
+                        </div>
+
+                        <h3>Your privacy matters</h3>
+
+                        <p>
+                            Manage your privacy, conversations,
+                            archived chats and security settings
+                            in one place.
+                        </p>
+
+                    </div>
+
+                    <div class="privacy-center-list">
+
+                        ${privacySections.map(section => `
+                            <button
+                                type="button"
+                                class="privacy-section-card"
+                                data-privacy-section="${section.id}">
+
+                                <span class="privacy-section-icon">
+                                    ${section.icon}
+                                </span>
+
+                                <span class="privacy-section-text">
+                                    <strong>${section.title}</strong>
+                                    <small>${section.description}</small>
+                                </span>
+
+                                <span class="privacy-section-arrow">›</span>
+
+                            </button>
+                        `).join("")}
+
+                    </div>
+
+                    <p class="privacy-center-footer">
+                        AI Astra · Privacy Center
+                    </p>
+
+                </div>
+            `;
+
+            document.body.appendChild(settingPage);
+
+            const privacyDetails = {
+
+                archived: {
+                    title: "Archived Chats",
+                    description: "Keep conversations out of your normal chat history.",
+                    items: [
+                        "View archived conversations",
+                        "Restore conversations to chat history",
+                        "Permanently delete archived conversations",
+                        "Search your archived conversations"
+                    ]
+                },
+
+                lock: {
+                    title: "App Lock",
+                    description: "Protect access to your private archive.",
+                    items: [
+                        "Create a private vault password",
+                        "Change your vault password",
+                        "Automatically lock the Privacy Center",
+                        "Manually lock your private archive"
+                    ]
+                },
+
+                chat: {
+                    title: "Chat Privacy",
+                    description: "Manage how your conversations are stored.",
+                    items: [
+                        "Manage individual conversations",
+                        "Copy complete conversations",
+                        "Clear chat history",
+                        "Manage chat history preferences"
+                    ]
+                },
+
+                data: {
+                    title: "Data Management",
+                    description: "Understand and manage your saved information.",
+                    items: [
+                        "View saved conversation counts",
+                        "Check estimated browser storage",
+                        "Export chat history",
+                        "Manage guest browser data"
+                    ]
+                },
+
+                account: {
+                    title: "Account Data",
+                    description: "Review information associated with your account.",
+                    items: [
+                        "View account information",
+                        "Review saved profile information",
+                        "Export account conversation data",
+                        "Review account deletion options"
+                    ]
+                },
+
+                security: {
+                    title: "Security & Encryption",
+                    description: "Understand the protection used for private archives.",
+                    items: [
+                        "Learn about AES-GCM encryption",
+                        "Understand password-based key protection",
+                        "Review archive security information",
+                        "Understand what happens if a password is lost"
+                    ]
+                },
+
+                information: {
+                    title: "Privacy Information",
+                    description: "Learn how AI Astra handles your information.",
+                    items: [
+                        "Browser storage information",
+                        "Firebase account storage information",
+                        "Image and attachment handling",
+                        "Privacy and data-retention information"
+                    ]
+                }
+
+            };
+
+            settingPage.querySelectorAll("[data-privacy-section]")
+                .forEach(button => {
+
+                    button.addEventListener("click", () => {
+
+                        const section =
+                            privacyDetails[button.dataset.privacySection];
+
+                        if (!section) return;
+
+                        const detailPage = document.createElement("div");
+
+                        detailPage.className = "privacy-detail-page";
+
+                        detailPage.innerHTML = `
+                            <div class="privacy-center-header">
+
+                                <button type="button"
+                                    class="privacy-detail-back">
+                                    ←
+                                </button>
+
+                                <h2>${section.title}</h2>
+
+                            </div>
+
+                            <div class="privacy-detail-intro">
+                                <p>${section.description}</p>
+                            </div>
+
+                            <div class="privacy-detail-list">
+
+                                ${section.items.map(item => `
+                                    <div class="privacy-detail-item">
+                                        <span>•</span>
+                                        <p>${item}</p>
+                                    </div>
+                                `).join("")}
+
+                            </div>
+
+                            <div class="privacy-coming-soon">
+                                <strong>Feature integration in progress</strong>
+                                <p>
+                                    These controls will be connected
+                                    to the actual privacy and storage
+                                    functions in the next implementation stage.
+                                </p>
+                            </div>
+                        `;
+
+                        settingPage.appendChild(detailPage);
+
+                        detailPage.querySelector(".privacy-detail-back")
+                            .addEventListener("click", () => {
+                                detailPage.remove();
+                            });
+
+                    });
+
+                });
+
+
         } else {
 
             // OTHER SETTINGS - TEMPORARY PLACEHOLDER
