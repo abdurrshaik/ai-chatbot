@@ -196,6 +196,32 @@ let voiceStatusResetTimer = null;
 let attachmentPreviewEl = null;
 
 // =====================================
+// AI ASTRA GLOBAL THEME CONTROLLER
+// =====================================
+
+const ASTRA_THEME_KEY = "ai_astra_theme";
+
+function applyAstraTheme(theme) {
+  const selectedTheme = theme === "light" ? "light" : "dark";
+
+  document.documentElement.setAttribute(
+    "data-theme",
+    selectedTheme
+  );
+
+  localStorage.setItem(ASTRA_THEME_KEY, selectedTheme);
+}
+
+function loadAstraTheme() {
+  const savedTheme = localStorage.getItem(ASTRA_THEME_KEY) || "dark";
+
+  applyAstraTheme(savedTheme);
+}
+
+// Load the saved theme
+loadAstraTheme();
+
+// =====================================
 // GENERAL HELPERS
 // =====================================
 
@@ -3201,3 +3227,70 @@ function scrollToBottom() {
         messagesEl.scrollTop = messagesEl.scrollHeight;
     });
 }
+
+// =====================================
+// CUSTOMIZE AI ASTRA - THEME SETTINGS
+// =====================================
+
+customizeAstraBtn?.addEventListener("click", () => {
+  // Open the settings subpage
+  settingsModal.hidden = true;
+  settingsSubpage.hidden = false;
+
+  settingsSubpageTitle.textContent = "Customize AI Astra";
+
+  const currentTheme =
+    localStorage.getItem(ASTRA_THEME_KEY) || "dark";
+
+  settingsSubpageContent.innerHTML = `
+    <div class="theme-settings">
+
+      <h3>Appearance</h3>
+
+      <p>Choose how AI Astra looks.</p>
+
+      <button
+        class="theme-option"
+        data-theme-choice="dark"
+        type="button"
+      >
+        🌙 Dark mode
+        <span class="theme-check"></span>
+      </button>
+
+      <button
+        class="theme-option"
+        data-theme-choice="light"
+        type="button"
+      >
+        ☀️ Light mode
+        <span class="theme-check"></span>
+      </button>
+
+    </div>
+  `;
+
+  function updateThemeSelection() {
+    document.querySelectorAll("[data-theme-choice]").forEach(button => {
+      const isSelected =
+        button.dataset.themeChoice ===
+        localStorage.getItem(ASTRA_THEME_KEY);
+
+      button.classList.toggle("active", isSelected);
+
+      button.querySelector(".theme-check").textContent =
+        isSelected ? "✓" : "";
+    });
+  }
+
+  settingsSubpageContent
+    .querySelectorAll("[data-theme-choice]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        applyAstraTheme(button.dataset.themeChoice);
+        updateThemeSelection();
+      });
+    });
+
+  updateThemeSelection();
+});
