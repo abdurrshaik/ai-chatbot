@@ -45,6 +45,10 @@ const GUEST_ACTIVE_KEY = "ai_astra_guest_active_id_v1";
 
 const MAX_GUEST_CHATS = 40;
 const MAX_GUEST_MESSAGES = 120;
+
+// Guest account limits
+const GUEST_QUESTION_LIMIT = 10;
+const GUEST_CHAT_LIMIT = 5;
 const MAX_ATTACHED_IMAGES = 3;
 const MAX_IMAGE_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_DIMENSION = 1600;
@@ -1072,6 +1076,189 @@ function writeGuestChats(chats) {
   }
 }
 
+// =====================================
+// GUEST ACCOUNT LIMITS
+// =====================================
+
+function getGuestUsage() {
+  const chats = readGuestChats();
+
+  // Count only chats containing at least one user message.
+  const activeChats = chats.filter((chat) =>
+    chat.messages.some(
+      (message) => message.role === "user"
+    )
+  );
+
+  // Count user questions across all guest chats.
+  const totalQuestions = activeChats.reduce(
+    (total, chat) =>
+      total +
+      chat.messages.filter(
+        (message) => message.role === "user"
+      ).length,
+    0
+  );
+
+  return {
+    questions: totalQuestions,
+    chats: activeChats.length,
+    questionLimitReached:
+      totalQuestions >= GUEST_QUESTION_LIMIT,
+    chatLimitReached:
+      activeChats.length >= GUEST_CHAT_LIMIT,
+  };
+}
+
+function isGuestLimitReached() {
+  if (currentUser) return false;
+
+  const usage = getGuestUsage();
+
+  return (
+    usage.questionLimitReached ||
+    usage.chatLimitReached
+  );
+}
+
+// =====================================
+// GUEST SIGN-IN PROMPT
+// =====================================
+
+function showGuestLimitPrompt() {
+  if (currentUser) return;
+
+  let overlay = document.getElementById(
+    "guestLimitOverlay"
+  );
+
+  if (!overlay) {
+    overlay = document.createElement("div");
+
+    overlay.id = "guestLimitOverlay";
+
+    overlay.innerHTML = `
+      <div class="guest-limit-card">
+        <div class="guest-limit-icon">✨</div>
+
+        <h2>Continue with AI Astra</h2>
+
+        <p>
+          You've reached the free guest limit.
+          Sign in or create a free account to
+          continue chatting and unlock more features.
+        </p>
+
+        <button
+          type="button"
+          id="guestLimitSignIn"
+        >
+          Sign In
+        </button>
+
+        <button
+          type="button"
+          id="guestLimitSignUp"
+        >
+          Create Account
+        </button>
+      </div>
+    `;
+
+    Object.assign(overlay.style, {
+      position: "fixed",
+      inset: "0",
+      zIndex: "99999",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "20px",
+      background: "rgba(0,0,0,0.75)",
+      backdropFilter: "blur(6px)",
+    });
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+      .guest-limit-card {
+        width: 100%;
+        max-width: 390px;
+        padding: 30px 24px;
+        border-radius: 20px;
+        background: var(--card-bg, #202124);
+        color: var(--text-color, #ffffff);
+        text-align: center;
+        box-shadow: 0 15px 50px rgba(0,0,0,.35);
+      }
+
+      .guest-limit-icon {
+        font-size: 42px;
+        margin-bottom: 12px;
+      }
+
+      .guest-limit-card h2 {
+        margin: 0 0 12px;
+        font-size: 23px;
+      }
+
+      .guest-limit-card p {
+        line-height: 1.6;
+        opacity: .8;
+        margin-bottom: 24px;
+      }
+
+      .guest-limit-card button {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        margin-top: 12px;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      #guestLimitSignIn {
+        background: #4285f4;
+        color: white;
+      }
+
+      #guestLimitSignUp {
+        background: #343a40;
+        color: white;
+      }
+    `;
+
+    document.head.appendChild(style);
+    document.body.appendChild(overlay);
+
+    overlay.querySelector(
+      "#guestLimitSignIn"
+    ).addEventListener("click", () => {
+      openAuthModal("login");
+    });
+
+    overlay.querySelector(
+      "#guestLimitSignUp"
+    ).addEventListener("click", () => {
+      openAuthModal("signup");
+    });
+  }
+
+  overlay.style.display = "flex";
+}
+
+function hideGuestLimitPrompt() {
+  const overlay = document.getElementById(
+    "guestLimitOverlay"
+  );
+
+  if (overlay) {
+    overlay.style.display = "none";
+  }
+}
+
 function saveGuestMessagePair(
   chatId,
   userMessage,
@@ -1494,6 +1681,15 @@ async function deleteFirestoreChat(chatId) {
 // =====================================
 
 function startNewChat() {
+    // Guest users cannot create another chat
+  // after reaching the five-chat limit.
+  if (
+    !currentUser &&
+    getGuestUsage().chats >= GUEST_CHAT_LIMIT
+  ) {
+    showGuestLimitPrompt();
+    return;
+  }
   currentChatId = createChatId();
 
   currentMessages = [];
@@ -1889,6 +2085,13 @@ async function sendPrompt(rawText) {
     return;
   }
 
+  // Stop guest users after reaching either limit.
+// Do not send the blocked question to the AI.
+if (!currentUser && isGuestLimitReached()) {
+  showGuestLimitPrompt();
+  return;
+}
+
   if (!currentChatId) {
     currentChatId = createChatId();
   }
@@ -2029,7 +2232,12 @@ if (currentUser) {
     assistantMessage,
     generatedTitle
   );
-} 
+
+  // Check guest limits after saving the answer.
+  if (isGuestLimitReached()) {
+    showGuestLimitPrompt();
+  }
+}
   } catch (error) {
     removeTypingIndicator();
 
@@ -3169,6 +3377,9 @@ window.addEventListener("beforeunload", () => {
 
 onAuthStateChanged(auth, (user) => {
   currentUser = user || null;
+  if (currentUser) {
+  hideGuestLimitPrompt();
+}
 
   updateAuthUI(currentUser);
 
@@ -3188,6 +3399,10 @@ onAuthStateChanged(auth, (user) => {
    subscribeUserHistory(currentUser.uid);
 } else {
   renderGuestHistorySidebar();
+
+  if (isGuestLimitReached()) {
+    showGuestLimitPrompt();
+  }
 }
 });
 
