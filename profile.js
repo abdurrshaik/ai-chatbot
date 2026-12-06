@@ -724,6 +724,180 @@ document.querySelectorAll("[data-profile-setting]").forEach(button => {
                     );
                 });
 
+                } else if (settingName === "Voice") {
+
+            const voiceEnabled =
+                localStorage.getItem("ai_astra_voice_enabled") !== "false";
+
+            const spokenResponses =
+                localStorage.getItem("ai_astra_spoken_responses") !== "false";
+
+            settingPage.innerHTML = `
+                <div style="max-width:700px;margin:auto;">
+
+                    <button id="settingBackBtn"
+                        style="padding:10px 16px;border-radius:10px;
+                        border:1px solid var(--astra-border);
+                        background:var(--astra-panel);
+                        color:var(--astra-text);cursor:pointer;">
+                        ← Back to Profile
+                    </button>
+
+                    <h2 style="margin-top:30px;">Voice</h2>
+
+                    <p style="color:var(--astra-muted);">
+                        Customize your AI Astra voice experience.
+                    </p>
+
+                    <div style="margin-top:25px;display:grid;gap:15px;">
+
+                        <div class="profile-setting">
+                            <div>
+                                <strong>Enable voice mode</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Allow AI Astra voice mode to be used.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="voiceEnabledToggle"
+                                ${voiceEnabled ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                        <div class="profile-setting">
+                            <div>
+                                <strong>Spoken AI responses</strong>
+                                <p style="color:var(--astra-muted);
+                                    font-size:13px;margin-top:5px;">
+                                    Allow AI Astra to speak responses in voice mode.
+                                </p>
+                            </div>
+
+                            <input type="checkbox"
+                                id="spokenResponsesToggle"
+                                ${spokenResponses ? "checked" : ""}
+                                style="width:20px;height:20px;">
+                        </div>
+
+                    </div>
+
+                    <div style="
+                        margin-top:20px;
+                        padding:18px;
+                        border:1px solid var(--astra-border);
+                        border-radius:14px;
+                        background:var(--astra-panel);
+                    ">
+
+                        <strong>🎙️ Microphone permission</strong>
+
+                        <p id="microphoneStatus"
+                            style="color:var(--astra-muted);
+                            font-size:13px;margin-top:8px;">
+                            Checking microphone permission...
+                        </p>
+
+                        <button id="checkMicrophoneBtn"
+                            style="margin-top:10px;padding:10px 15px;
+                            border:1px solid var(--astra-border);
+                            border-radius:10px;background:var(--astra-hover);
+                            color:var(--astra-text);cursor:pointer;">
+                            Check permission
+                        </button>
+
+                    </div>
+
+                    <p id="voiceSettingsStatus"
+                        style="color:var(--astra-muted);
+                        margin-top:20px;font-size:13px;">
+                        Your preferences are saved automatically.
+                    </p>
+
+                </div>
+            `;
+
+            document.body.appendChild(settingPage);
+
+            function saveVoicePreference(key, value) {
+
+                localStorage.setItem(key, value);
+
+                document.getElementById(
+                    "voiceSettingsStatus"
+                ).textContent = "Preference saved successfully.";
+            }
+
+            document.getElementById("voiceEnabledToggle")
+                .addEventListener("change", event => {
+
+                    saveVoicePreference(
+                        "ai_astra_voice_enabled",
+                        event.target.checked
+                    );
+
+                });
+
+            document.getElementById("spokenResponsesToggle")
+                .addEventListener("change", event => {
+
+                    saveVoicePreference(
+                        "ai_astra_spoken_responses",
+                        event.target.checked
+                    );
+
+                });
+
+            // Check microphone permission
+            async function checkMicrophonePermission() {
+
+                const status = document.getElementById(
+                    "microphoneStatus"
+                );
+
+                if (!navigator.mediaDevices?.getUserMedia) {
+
+                    status.textContent =
+                        "Microphone access is not supported in this browser.";
+
+                    return;
+                }
+
+                try {
+
+                    const stream =
+                        await navigator.mediaDevices.getUserMedia({
+                            audio: true
+                        });
+
+                    stream.getTracks().forEach(track => track.stop());
+
+                    status.textContent =
+                        "Microphone permission is available.";
+
+                } catch (error) {
+
+                    if (error.name === "NotAllowedError") {
+
+                        status.textContent =
+                            "Microphone permission was denied. Check your browser settings.";
+
+                    } else {
+
+                        status.textContent =
+                            "Unable to access the microphone.";
+
+                    }
+
+                }
+            }
+
+            document.getElementById("checkMicrophoneBtn")
+                .addEventListener("click", checkMicrophonePermission);
+
+            checkMicrophonePermission();
+
         } else {
 
             // OTHER SETTINGS - TEMPORARY PLACEHOLDER
