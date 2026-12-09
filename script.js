@@ -173,6 +173,12 @@ let currentChatId = null;
 let currentMessages = [];
 
 let pendingImages = [];
+// =====================================
+// AI ASTRA IMAGE GENERATION STATE
+// =====================================
+
+let imageModeActive = false;
+let imageModeIndicator = null;
 
 let isGenerating = false;
 let unsubscribeHistory = null;
@@ -3023,6 +3029,79 @@ function connectFileInput(input) {
 // =====================================
 // EVENT LISTENERS
 // =====================================
+
+// =====================================
+// CREATE IMAGE MENU OPTION
+// =====================================
+
+if (attachmentMenu) {
+  const createImageOption = document.createElement("button");
+
+  createImageOption.type = "button";
+  createImageOption.id = "createImageOption";
+  createImageOption.textContent = "🎨 Create Image";
+
+  attachmentMenu.appendChild(createImageOption);
+
+  createImageOption.addEventListener("click", () => {
+    closeAttachmentMenu();
+    setImageGenerationMode(true);
+  });
+}
+
+// =====================================
+// IMAGE GENERATION MODE INDICATOR
+// =====================================
+
+function setImageGenerationMode(enabled) {
+  imageModeActive = enabled;
+
+  if (imageModeIndicator) {
+    imageModeIndicator.remove();
+    imageModeIndicator = null;
+  }
+
+  const inputArea = document.querySelector(".input-area");
+
+  if (enabled && inputArea && chatForm) {
+    imageModeIndicator = document.createElement("div");
+
+    imageModeIndicator.style.cssText = `
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      margin: 0 auto 8px;
+      max-width: 850px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.12);
+      color: #3b82f6;
+      font-size: 13px;
+    `;
+
+    const label = document.createElement("span");
+    label.textContent = "🎨 Image Generation Mode";
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.textContent = "×";
+    closeButton.style.cssText = `
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 22px;
+      cursor: pointer;
+    `;
+
+    closeButton.addEventListener("click", () => {
+      setImageGenerationMode(false);
+    });
+
+    imageModeIndicator.append(label, closeButton);
+
+    inputArea.insertBefore(imageModeIndicator, chatForm);
+  }
+}
 
 // Sidebar
 sidebarToggleBtn?.addEventListener(
