@@ -2077,6 +2077,61 @@ async function getCurrentWeather(message) {
 // TEXT AND IMAGE CHAT
 // =====================================
 
+// =====================================
+// AI ASTRA IMAGE GENERATION REQUEST
+// =====================================
+
+// =====================================
+// DETECT IMAGE GENERATION REQUESTS
+// =====================================
+
+function looksLikeImageGenerationRequest(text) {
+  const prompt = String(text || "").trim();
+
+  if (!prompt) return false;
+
+  return (
+    /\b(create|generate|draw|make|design|paint|illustrate)\b.{0,100}\b(image|picture|illustration|artwork|wallpaper|logo|poster)\b/i.test(prompt) ||
+    /\b(image|picture|illustration|artwork|wallpaper)\s+of\b/i.test(prompt)
+  );
+}
+
+async function requestGeneratedImage(prompt) {
+  const response = await fetch(
+    `${WORKER_URL}/generate-image`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        prompt: prompt
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || "Image generation failed."
+    );
+  }
+
+  if (
+    typeof data.image !== "string" ||
+    !data.image.startsWith("data:image/")
+  ) {
+    throw new Error(
+      "The image-generation service returned an invalid image."
+    );
+  }
+
+  return data.image;
+}
+
 async function sendPrompt(rawText) {
   const text = String(rawText || "").trim();
 
@@ -2125,6 +2180,59 @@ if (!currentUser && isGuestLimitReached()) {
   showTypingIndicator();
 
   try {
+        // =====================================
+    // AI ASTRA IMAGE GENERATION ROUTING
+    // =====================================
+
+    const shouldGenerateImage =
+      imageModeActive ||
+      looksLikeImageGenerationRequest(text);
+
+    if (shouldGenerateImage) {
+
+      if (!text) {
+        throw new Error("Please enter an image description.");
+      }
+
+      // Exit image mode after sending.
+      setImageGenerationMode(false);
+
+      // Request image from Cloudflare Worker.
+      const generatedImage =
+        await requestGeneratedImage(text);
+
+      removeTypingIndicator();
+
+      const assistantMessage = {
+        role: "assistant",
+        text: "Here is your generated image.",
+        generatedImage: generatedImage,
+        timestamp: Date.now(),
+      };
+
+      currentMessages.push(assistantMessage);
+
+      appendMessageToView(assistantMessage);
+
+      // Save text only. Do not store large Base64 images.
+      if (currentUser) {
+        await saveFirestoreMessagePair(
+          currentChatId,
+          userMessage,
+          assistantMessage
+        );
+      } else {
+        saveGuestMessagePair(
+          currentChatId,
+          userMessage,
+          assistantMessage
+        );
+      }
+
+      return;
+    }
+
+    
     const history = currentMessages
       .slice(0, -1)
       .slice(-20)
