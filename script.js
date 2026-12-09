@@ -2362,17 +2362,28 @@ if (!currentUser && isGuestLimitReached()) {
       setImageGenerationMode(false);
 
       // Request image from Cloudflare Worker.
-      const generatedImage =
-        await requestGeneratedImage(text);
+      const generatedImage = await requestGeneratedImage(text);
 
-      removeTypingIndicator();
+removeTypingIndicator();
 
-      const assistantMessage = {
-        role: "assistant",
-        text: "Here is your generated image.",
-        generatedImage: generatedImage,
-        timestamp: Date.now(),
-      };
+// Create a unique storage key for this image.
+const generatedImageKey =
+  `${currentChatId}_${Date.now()}_${crypto.randomUUID()}`;
+
+// Save the actual image in IndexedDB.
+await saveGeneratedImageToDB(
+  generatedImageKey,
+  generatedImage
+);
+
+const assistantMessage = {
+  role: "assistant",
+  text: "Here is the image I generated for your prompt.",
+  generatedImage,
+  generatedImageKey,
+  imagePrompt: text,
+  timestamp: Date.now(),
+};
 
       currentMessages.push(assistantMessage);
 
