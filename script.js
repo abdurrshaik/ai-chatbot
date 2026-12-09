@@ -686,10 +686,41 @@ function createMessageElement(message) {
             bubble.appendChild(text);
         }
 
-    } else {
+        } else {
         bubble.innerHTML = DOMPurify.sanitize(
             marked.parse(messageText)
         );
+
+        // Display generated image, if present.
+        if (
+          typeof message.generatedImage === "string" &&
+          /^data:image\/(png|jpeg|webp);base64,/i.test(
+            message.generatedImage
+          )
+        ) {
+          const generatedImg = document.createElement("img");
+
+          generatedImg.src = message.generatedImage;
+          generatedImg.alt = "AI Astra generated image";
+          generatedImg.style.display = "block";
+          generatedImg.style.maxWidth = "100%";
+          generatedImg.style.width = "min(100%, 512px)";
+          generatedImg.style.height = "auto";
+          generatedImg.style.borderRadius = "12px";
+          generatedImg.style.marginTop = "10px";
+
+          bubble.appendChild(generatedImg);
+
+          const downloadLink = document.createElement("a");
+
+          downloadLink.href = message.generatedImage;
+          downloadLink.download = "ai-astra-generated-image.jpg";
+          downloadLink.textContent = "Download image";
+          downloadLink.style.display = "inline-block";
+          downloadLink.style.marginTop = "10px";
+
+          bubble.appendChild(downloadLink);
+        }
     }
 
     row.appendChild(bubble);
