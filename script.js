@@ -55,6 +55,141 @@ const MAX_IMAGE_DIMENSION = 1600;
 const IMAGE_OUTPUT_QUALITY = 0.85;
 
 // =====================================
+// AI ASTRA GENERATED IMAGE STORAGE
+// IndexedDB - Free browser storage
+// =====================================
+
+const IMAGE_DB_NAME = "AI_ASTRA_IMAGE_STORAGE";
+const IMAGE_DB_VERSION = 1;
+const IMAGE_STORE_NAME = "generatedImages";
+
+let imageDatabasePromise = null;
+
+// Open or create the IndexedDB database.
+function openImageDatabase() {
+  if (imageDatabasePromise) {
+    return imageDatabasePromise;
+  }
+
+  imageDatabasePromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open(
+      IMAGE_DB_NAME,
+      IMAGE_DB_VERSION
+    );
+
+    request.onupgradeneeded = () => {
+      const database = request.result;
+
+      if (!database.objectStoreNames.contains(IMAGE_STORE_NAME)) {
+        database.createObjectStore(
+          IMAGE_STORE_NAME,
+          { keyPath: "key" }
+        );
+      }
+    };
+
+    request.onsuccess = () => {
+      resolve(request.result);
+    };
+
+    request.onerror = () => {
+      imageDatabasePromise = null;
+
+      reject(
+        request.error || new Error("Could not open image storage.")
+      );
+    };
+  });
+
+  return imageDatabasePromise;
+}
+
+// Save a generated image in IndexedDB.
+async function saveGeneratedImageToDB(key, imageData) {
+  if (
+    typeof imageData !== "string" ||
+    !imageData.startsWith("data:image/")
+  ) {
+    throw new Error("Invalid generated image data.");
+  }
+
+  const imageBlob = await fetch(imageData).then((response) => {
+    if (!response.ok) {
+      throw new Error("Could not convert generated image.");
+    }
+
+    return response.blob();
+  });
+
+  const database = await openImageDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(
+      IMAGE_STORE_NAME,
+      "readwrite"
+    );
+
+    transaction.objectStore(IMAGE_STORE_NAME).put({
+      key,
+      blob: imageBlob,
+      savedAt: Date.now(),
+    });
+
+    transaction.oncomplete = () => resolve(true);
+
+    transaction.onerror = () => {
+      reject(
+        transaction.error ||
+        new Error("Could not save generated image.")
+      );
+    };
+
+    transaction.onabort = () => {
+      reject(
+        transaction.error ||
+        new Error("Image storage transaction was aborted.")
+      );
+    };
+  });
+}
+
+// Retrieve a generated image from IndexedDB.
+async function loadGeneratedImageFromDB(key) {
+  if (!key) return null;
+
+  const database = await openImageDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(
+      IMAGE_STORE_NAME,
+      "readonly"
+    );
+
+    const request = transaction
+      .objectStore(IMAGE_STORE_NAME)
+      .get(key);
+
+    request.onsuccess = () => {
+      const record = request.result;
+
+      if (!record || !record.blob) {
+        resolve(null);
+        return;
+      }
+
+      resolve(URL.createObjectURL(record.blob));
+    };
+
+    request.onerror = () => {
+      reject(
+        request.error ||
+        new Error("Could not retrieve generated image.")
+      );
+    };
+  });
+}
+
+// =====================================
 // HTML ELEMENTS
 // =====================================
 
