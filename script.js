@@ -2962,6 +2962,7 @@ async function handleLiveServerMessage(rawData) {
 
     const message = JSON.parse(text);
 
+    // Voice connection setup completed.
     if (message.setupComplete) {
       voiceSetupComplete = true;
 
@@ -2984,9 +2985,11 @@ async function handleLiveServerMessage(rawData) {
       return;
     }
 
+    // Process Gemini Live server responses.
     if (message.serverContent) {
       const serverContent = message.serverContent;
 
+      // Handle interruptions.
       if (serverContent.interrupted) {
         stopVoicePlayback();
 
@@ -2995,19 +2998,8 @@ async function handleLiveServerMessage(rawData) {
           "Listening... Go ahead."
         );
       }
-    }
-  } catch (error) {
-    console.error(
-      "Live server message error:",
-      error
-    );
-  }
-}
-        );
 
-        return;
-      }
-
+      // Play audio received from Gemini.
       const parts =
         serverContent.modelTurn?.parts || [];
 
@@ -3023,6 +3015,7 @@ async function handleLiveServerMessage(rawData) {
         }
       }
 
+      // Handle completion of the voice response.
       if (
         serverContent.turnComplete &&
         voiceActiveSources.length === 0
@@ -3039,9 +3032,10 @@ async function handleLiveServerMessage(rawData) {
         "Gemini Live session is preparing to close."
       );
     }
+
   } catch (error) {
     console.error(
-      "Could not process voice message:",
+      "Live server message error:",
       error
     );
   }
