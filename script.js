@@ -189,6 +189,35 @@ async function loadGeneratedImageFromDB(key) {
   });
 }
 
+// Restore generated images for messages loaded from chat history.
+// The temporary object URLs are created only in memory and are never saved
+// to Firestore or localStorage.
+async function hydrateGeneratedImages(messages) {
+  if (!Array.isArray(messages)) return;
+
+  await Promise.all(
+    messages.map(async (message) => {
+      if (
+        message?.role !== "assistant" ||
+        !message.generatedImageKey
+      ) {
+        return;
+      }
+
+      try {
+        message.generatedImageUrl =
+          await loadGeneratedImageFromDB(message.generatedImageKey);
+      } catch (error) {
+        console.warn(
+          "Could not restore a generated image:",
+          error
+        );
+        message.generatedImageUrl = null;
+      }
+    })
+  );
+}
+
 // =====================================
 // HTML ELEMENTS
 // =====================================
@@ -468,8 +497,7 @@ async function generateChatTitle(messages) {
       .replace(/\s+/g, " ")
       .trim()
       .replace(/^["']|["']$/g, "");
-
-    if (!title) {
+        if (!title) {
       throw new Error("Gemini returned an empty title.");
     }
 
@@ -826,17 +854,27 @@ function createMessageElement(message) {
             marked.parse(messageText)
         );
 
-        // Display generated image, if present.
-        if (
-          typeof message.generatedImage === "string" &&
-          /^data:image\/(png|jpeg|webp);base64,/i.test(
-            message.generatedImage
-          )
-        ) {
+        // Display generated images from the current session or IndexedDB.
+        const generatedImageSource =
+          typeof message.generatedImageUrl === "string" &&
+          message.generatedImageUrl.startsWith("blob:")
+            ? message.generatedImageUrl
+            : (
+                typeof message.generatedImage === "string" &&
+                /^data:image\/(png|jpeg|webp);base64,/i.test(
+                  message.generatedImage
+                )
+                  ? message.generatedImage
+                  : ""
+              );
+
+        if (generatedImageSource) {
           const generatedImg = document.createElement("img");
 
-          generatedImg.src = message.generatedImage;
-          generatedImg.alt = "AI Astra generated image";
+          generatedImg.src = generatedImageSource;
+          generatedImg.alt =
+            message.imagePrompt || "AI Astra generated image";
+          generatedImg.loading = "lazy";
           generatedImg.style.display = "block";
           generatedImg.style.maxWidth = "100%";
           generatedImg.style.width = "min(100%, 512px)";
@@ -848,7 +886,7 @@ function createMessageElement(message) {
 
           const downloadLink = document.createElement("a");
 
-          downloadLink.href = message.generatedImage;
+          downloadLink.href = generatedImageSource;
           downloadLink.download = "ai-astra-generated-image.jpg";
           downloadLink.textContent = "Download image";
           downloadLink.style.display = "inline-block";
@@ -958,7 +996,6 @@ function showTypingIndicator() {
 // =====================================
 // AUTHENTICATION UI
 // =====================================
-
 function updateAuthUI(user) {
   const signedIn = Boolean(user);
 
@@ -1226,6 +1263,9 @@ function readGuestChats() {
                   ? message.sources
                   : [],
                 metaNotice: message.metaNotice || "",
+                generatedImageKey: message.generatedImageKey || "",
+                imagePrompt: message.imagePrompt || "",
+                timestamp: message.timestamp || 0,
               }))
           : [],
         updatedAt: chat.updatedAt || Date.now(),
@@ -1456,8 +1496,7 @@ function saveGuestMessagePair(
       messages: [],
       updatedAt: now,
     };
-
-    chats.unshift(existing);
+        chats.unshift(existing);
   }
 
   // Update title when Gemini generates a new one.
@@ -1477,6 +1516,8 @@ function saveGuestMessagePair(
       text: assistantMessage.text || "",
       sources: assistantMessage.sources || [],
       metaNotice: assistantMessage.metaNotice || "",
+      generatedImageKey: assistantMessage.generatedImageKey || "",
+      imagePrompt: assistantMessage.imagePrompt || "",
       timestamp: assistantMessage.timestamp || now,
     }
   );
@@ -1543,7 +1584,7 @@ function renderGuestHistorySidebar() {
   });
 }
 
-function selectGuestChat(chatId) {
+async function selectGuestChat(chatId) {
   const chat = readGuestChats().find(
     (item) => item.id === chatId
   );
@@ -1560,6 +1601,8 @@ function selectGuestChat(chatId) {
     GUEST_ACTIVE_KEY,
     currentChatId
   );
+
+  await hydrateGeneratedImages(currentMessages);
 
   renderMessages(currentMessages);
   renderGuestHistorySidebar();
@@ -1753,8 +1796,14 @@ async function selectFirestoreChat(chatId) {
           images: getMessageImages(message),
           sources: message.sources || [],
           metaNotice: message.metaNotice || "",
+          generatedImageKey: message.generatedImageKey || "",
+          imagePrompt: message.imagePrompt || "",
+          timestamp: message.timestamp || 0,
         }))
       : [];
+
+    await hydrateGeneratedImages(currentMessages);
+
     // Display the selected conversation.
     renderMessages(currentMessages);
 
@@ -1816,6 +1865,8 @@ async function saveFirestoreMessagePair(
       text: assistantMessage.text || "",
       sources: assistantMessage.sources || [],
       metaNotice: assistantMessage.metaNotice || "",
+      generatedImageKey: assistantMessage.generatedImageKey || "",
+      imagePrompt: assistantMessage.imagePrompt || "",
       timestamp: assistantMessage.timestamp || Date.now(),
     },
   ];
@@ -1944,7 +1995,7 @@ function toggleSidebar() {
       );
     } else if (
       history.state?.aiAstraMobile === "sidebar"
-    ) {
+          ) {
       history.replaceState(
         { aiAstraMobile: "base" },
         "",
@@ -2311,11 +2362,11 @@ async function sendPrompt(rawText) {
   }
 
   // Stop guest users after reaching either limit.
-// Do not send the blocked question to the AI.
-if (!currentUser && isGuestLimitReached()) {
-  showGuestLimitPrompt();
-  return;
-}
+  // Do not send the blocked question to the AI.
+  if (!currentUser && isGuestLimitReached()) {
+    showGuestLimitPrompt();
+    return;
+  }
 
   if (!currentChatId) {
     currentChatId = createChatId();
@@ -2331,11 +2382,11 @@ if (!currentUser && isGuestLimitReached()) {
   clearPendingImages();
 
   const userMessage = {
-  role: "user",
-  text,
-  images: attachedImages,
-  timestamp: Date.now(),
-};
+    role: "user",
+    text,
+    images: attachedImages,
+    timestamp: Date.now(),
+  };
 
   currentMessages.push(userMessage);
 
@@ -2344,7 +2395,7 @@ if (!currentUser && isGuestLimitReached()) {
   showTypingIndicator();
 
   try {
-        // =====================================
+    // =====================================
     // AI ASTRA IMAGE GENERATION ROUTING
     // =====================================
 
@@ -2364,26 +2415,40 @@ if (!currentUser && isGuestLimitReached()) {
       // Request image from Cloudflare Worker.
       const generatedImage = await requestGeneratedImage(text);
 
-removeTypingIndicator();
+      removeTypingIndicator();
 
-// Create a unique storage key for this image.
-const generatedImageKey =
-  `${currentChatId}_${Date.now()}_${crypto.randomUUID()}`;
+      // Create a unique storage key and save the image in IndexedDB.
+      let generatedImageKey = "";
 
-// Save the actual image in IndexedDB.
-await saveGeneratedImageToDB(
-  generatedImageKey,
-  generatedImage
-);
+      try {
+        const uniqueImageId = window.crypto?.randomUUID
+          ? window.crypto.randomUUID()
+          : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
-const assistantMessage = {
-  role: "assistant",
-  text: "Here is the image I generated for your prompt.",
-  generatedImage,
-  generatedImageKey,
-  imagePrompt: text,
-  timestamp: Date.now(),
-};
+        generatedImageKey =
+          `${currentChatId}_${uniqueImageId}`;
+
+        await saveGeneratedImageToDB(
+          generatedImageKey,
+          generatedImage
+        );
+      } catch (storageError) {
+        // Keep the generated image visible even if browser storage is unavailable.
+        console.warn(
+          "Generated image could not be saved for future sessions:",
+          storageError
+        );
+        generatedImageKey = "";
+      }
+
+      const assistantMessage = {
+        role: "assistant",
+        text: "Here is the image I generated for your prompt.",
+        generatedImage,
+        generatedImageKey,
+        imagePrompt: text,
+        timestamp: Date.now(),
+      };
 
       currentMessages.push(assistantMessage);
 
@@ -2407,7 +2472,6 @@ const assistantMessage = {
       return;
     }
 
-    
     const history = currentMessages
       .slice(0, -1)
       .slice(-20)
@@ -2430,8 +2494,7 @@ const assistantMessage = {
         Promise.resolve(getCurrentDateTimeString()),
         getCurrentWeather(text),
       ]);
-
-    const response = await fetch(
+        const response = await fetch(
       `${WORKER_URL}/chat`,
       {
         method: "POST",
@@ -2459,74 +2522,74 @@ const assistantMessage = {
     }
 
     const assistantMessage = {
-  role: "assistant",
-  text:
-    typeof data.reply === "string"
-      ? data.reply
-      : "Sorry, I could not generate a response.",
-  sources: Array.isArray(data.sources)
-    ? data.sources
-    : [],
-  metaNotice: data.notice || "",
-  timestamp: Date.now(),
-};
+      role: "assistant",
+      text:
+        typeof data.reply === "string"
+          ? data.reply
+          : "Sorry, I could not generate a response.",
+      sources: Array.isArray(data.sources)
+        ? data.sources
+        : [],
+      metaNotice: data.notice || "",
+      timestamp: Date.now(),
+    };
 
-currentMessages.push(assistantMessage);
+    currentMessages.push(assistantMessage);
 
-appendMessageToView(assistantMessage);
+    appendMessageToView(assistantMessage);
 
-// =====================================
-// GENERATE TITLE FOR NEW CONVERSATIONS
-// =====================================
+    // =====================================
+    // GENERATE TITLE FOR NEW CONVERSATIONS
+    // =====================================
 
-// =====================================
-// GENERATE AND UPDATE CHAT TITLE
-// =====================================
+    // =====================================
+    // GENERATE AND UPDATE CHAT TITLE
+    // =====================================
 
-let generatedTitle = null;
+    let generatedTitle = null;
 
-try {
-  // Send the complete conversation to Gemini.
-  generatedTitle = await generateChatTitle(
-    currentMessages
-  );
+    try {
+      // Send the complete conversation to Gemini.
+      generatedTitle = await generateChatTitle(
+        currentMessages
+      );
 
-  console.log(
-    "Gemini generated/updated chat title:",
-    generatedTitle
-  );
+      console.log(
+        "Gemini generated/updated chat title:",
+        generatedTitle
+      );
 
-} catch (error) {
-  console.warn(
-    "Gemini title generation failed:",
-    error
-  );
-}
+    } catch (error) {
+      console.warn(
+        "Gemini title generation failed:",
+        error
+      );
+    }
 
-// =====================================
-// SAVE CHAT HISTORY
-// =====================================
+    // =====================================
+    // SAVE CHAT HISTORY
+    // =====================================
 
-if (currentUser) {
-  await saveFirestoreMessagePair(
-    currentChatId,
-    userMessage,
-    assistantMessage,
-    generatedTitle
-  );
-} else {
-  saveGuestMessagePair(
-    currentChatId,
-    userMessage,
-    assistantMessage,
-    generatedTitle
-  );
+    if (currentUser) {
+      await saveFirestoreMessagePair(
+        currentChatId,
+        userMessage,
+        assistantMessage,
+        generatedTitle
+      );
+    } else {
+      saveGuestMessagePair(
+        currentChatId,
+        userMessage,
+        assistantMessage,
+        generatedTitle
+      );
 
-  // Check guest limits after saving the answer.
-  if (isGuestLimitReached()) {
-    showGuestLimitPrompt();
-  }
-}
+      // Check guest limits after saving the answer.
+      if (isGuestLimitReached()) {
+        showGuestLimitPrompt();
+      }
+    }
   } catch (error) {
     removeTypingIndicator();
 
@@ -2842,15 +2905,15 @@ async function startMicrophoneStream() {
 
     try {
       voiceSocket.send(
-  JSON.stringify({
-    realtimeInput: {
-      audio: {
-        mimeType: "audio/pcm;rate=16000",
-        data: base64,
-      },
-    },
-  })
-);
+        JSON.stringify({
+          realtimeInput: {
+            audio: {
+              mimeType: "audio/pcm;rate=16000",
+              data: base64,
+            },
+          },
+        })
+      );
     } catch (error) {
       console.error(
         "Microphone sending error:",
@@ -2930,6 +2993,16 @@ async function handleLiveServerMessage(rawData) {
         setVoiceState(
           "listening",
           "Listening... Go ahead."
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "Live server message error:",
+      error
+    );
+  }
+}
         );
 
         return;
@@ -3429,8 +3502,7 @@ googleSignInBtn?.addEventListener("click", async () => {
 
   } catch (error) {
     console.error("Google Sign-In Error:", error);
-
-    if (authStatus) {
+        if (authStatus) {
       authStatus.textContent =
         error.message || "Google sign-in failed.";
     }
@@ -3571,6 +3643,7 @@ document.addEventListener("click", (event) => {
     settingsInfoMenu.hidden = true;
   }
 });
+
 // =====================================
 // ENTER TO SEND PREFERENCE
 // =====================================
@@ -3762,6 +3835,13 @@ onAuthStateChanged(auth, (user) => {
 } else {
   renderGuestHistorySidebar();
 
+  const savedActiveChatId =
+    localStorage.getItem(GUEST_ACTIVE_KEY);
+
+  if (savedActiveChatId) {
+    selectGuestChat(savedActiveChatId);
+  }
+
   if (isGuestLimitReached()) {
     showGuestLimitPrompt();
   }
@@ -3922,8 +4002,7 @@ customizeAstraBtn?.addEventListener("click", () => {
       const isSelected =
         button.dataset.themeChoice ===
         localStorage.getItem(ASTRA_THEME_KEY);
-
-      button.classList.toggle("active", isSelected);
+            button.classList.toggle("active", isSelected);
 
       button.querySelector(".theme-check").textContent =
         isSelected ? "✓" : "";
@@ -3941,3 +4020,5 @@ customizeAstraBtn?.addEventListener("click", () => {
 
   updateThemeSelection();
 });
+
+      
