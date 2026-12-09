@@ -1620,11 +1620,11 @@ async function selectFirestoreChat(chatId) {
           metaNotice: message.metaNotice || "",
         }))
       : [];
+    // Display the selected conversation.
+    renderMessages(currentMessages);
 
-        renderMessages(currentMessages);
-
-    // Keep the complete chat history in the sidebar.
-    // Firestore onSnapshot updates the history automatically.
+    // Keep all chats visible in the sidebar.
+    // Firestore onSnapshot manages the complete history list.
     
   } catch (error) {
     console.error("Could not open chat:", error);
