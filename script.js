@@ -1621,13 +1621,11 @@ async function selectFirestoreChat(chatId) {
         }))
       : [];
 
-    renderMessages(currentMessages);
-    renderFirestoreHistorySidebar(
-      [{
-        id: chatId,
-        title: data.title || "New chat",
-      }]
-    );
+        renderMessages(currentMessages);
+
+    // Keep the complete chat history in the sidebar.
+    // Firestore onSnapshot updates the history automatically.
+    
   } catch (error) {
     console.error("Could not open chat:", error);
   }
