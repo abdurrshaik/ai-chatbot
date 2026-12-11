@@ -1012,7 +1012,7 @@ function createMessageElement(message) {
             marked.parse(messageText)
         );
 
-        // Display generated images from the current session or IndexedDB.
+                // Display generated images from the current session or IndexedDB.
         const generatedImageSource =
           typeof message.generatedImageUrl === "string" &&
           message.generatedImageUrl.startsWith("blob:")
@@ -1027,30 +1027,63 @@ function createMessageElement(message) {
               );
 
         if (generatedImageSource) {
-          const generatedImg = document.createElement("img");
+          const imageCard = document.createElement("div");
+          imageCard.className = "generated-image-card";
 
+          // Clickable image
+          const imageButton = document.createElement("button");
+          imageButton.type = "button";
+          imageButton.className = "generated-image-card__open";
+          imageButton.setAttribute(
+            "aria-label",
+            "Open generated image in full screen"
+          );
+
+          const generatedImg = document.createElement("img");
           generatedImg.src = generatedImageSource;
           generatedImg.alt =
             message.imagePrompt || "AI Astra generated image";
           generatedImg.loading = "lazy";
-          generatedImg.style.display = "block";
-          generatedImg.style.maxWidth = "100%";
-          generatedImg.style.width = "min(100%, 512px)";
-          generatedImg.style.height = "auto";
-          generatedImg.style.borderRadius = "12px";
-          generatedImg.style.marginTop = "10px";
+          generatedImg.className = "generated-image-card__image";
 
-          bubble.appendChild(generatedImg);
+          imageButton.appendChild(generatedImg);
 
-          const downloadLink = document.createElement("a");
+          imageButton.addEventListener("click", () => {
+            openGeneratedImagePreview(
+              generatedImageSource,
+              generatedImg.alt
+            );
+          });
 
-          downloadLink.href = generatedImageSource;
-          downloadLink.download = "ai-astra-generated-image.jpg";
-          downloadLink.textContent = "Download image";
-          downloadLink.style.display = "inline-block";
-          downloadLink.style.marginTop = "10px";
+          // Image action buttons
+          const actions = document.createElement("div");
+          actions.className = "generated-image-card__actions";
 
-          bubble.appendChild(downloadLink);
+          const downloadButton = document.createElement("button");
+          downloadButton.type = "button";
+          downloadButton.textContent = "↓ Download";
+
+          downloadButton.addEventListener("click", () => {
+            downloadGeneratedImage(generatedImageSource);
+          });
+
+          const shareButton = document.createElement("button");
+          shareButton.type = "button";
+          shareButton.textContent = "↗ Share";
+
+          shareButton.addEventListener("click", async () => {
+            openGeneratedImagePreview(
+              generatedImageSource,
+              generatedImg.alt
+            );
+
+            await shareGeneratedImage();
+          });
+
+          actions.append(downloadButton, shareButton);
+
+          imageCard.append(imageButton, actions);
+          bubble.appendChild(imageCard);
         }
     }
 
@@ -2550,7 +2583,7 @@ async function sendPrompt(rawText) {
 
   appendMessageToView(userMessage);
 
-  showTypingIndicator();
+  
 
   try {
     // =====================================
@@ -2569,11 +2602,12 @@ async function sendPrompt(rawText) {
 
       // Exit image mode after sending.
       setImageGenerationMode(false);
+      showImageGenerationIndicator(text);
 
       // Request image from Cloudflare Worker.
       const generatedImage = await requestGeneratedImage(text);
 
-      removeTypingIndicator();
+      removeImageGenerationIndicator();
 
       // Create a unique storage key and save the image in IndexedDB.
       let generatedImageKey = "";
@@ -2630,6 +2664,7 @@ async function sendPrompt(rawText) {
       return;
     }
 
+    showTypingIndicator();
     const history = currentMessages
       .slice(0, -1)
       .slice(-20)
@@ -2750,6 +2785,7 @@ async function sendPrompt(rawText) {
     }
   } catch (error) {
     removeTypingIndicator();
+    removeImageGenerationIndicator();
 
     const errorMessage = {
       role: "assistant",
