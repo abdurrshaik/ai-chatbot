@@ -812,6 +812,164 @@ function clearRenderedMessages() {
     .forEach((element) => element.remove());
 }
 
+// =====================================
+// GENERATED IMAGE PREVIEW + ACTIONS
+// =====================================
+
+let generatedImagePreviewModal = null;
+let generatedImagePreviewSource = "";
+
+function getGeneratedImageBlob(source) {
+  return fetch(source).then((response) => response.blob());
+}
+
+function getGeneratedImageFileName() {
+  return `ai-astra-generated-image-${Date.now()}.png`;
+}
+
+function ensureGeneratedImagePreview() {
+  if (generatedImagePreviewModal) return generatedImagePreviewModal;
+
+  const modal = document.createElement("div");
+  modal.className = "generated-image-preview";
+  modal.id = "generatedImagePreview";
+  modal.hidden = true;
+
+  modal.innerHTML = `
+    <div class="generated-image-preview__backdrop" data-preview-close></div>
+    <section class="generated-image-preview__panel" role="dialog" aria-modal="true" aria-label="Generated image preview">
+      <button class="generated-image-preview__close" type="button" aria-label="Close image preview" data-preview-close>×</button>
+      <img class="generated-image-preview__image" alt="AI Astra generated image preview">
+      <div class="generated-image-preview__actions">
+        <button class="generated-image-preview__share" type="button">Share</button>
+        <button class="generated-image-preview__download" type="button">Download</button>
+      </div>
+    </section>`;
+
+  document.body.appendChild(modal);
+  generatedImagePreviewModal = modal;
+
+  modal.querySelectorAll("[data-preview-close]").forEach((button) => {
+    button.addEventListener("click", closeGeneratedImagePreview);
+  });
+
+  modal.querySelector(".generated-image-preview__download")
+    .addEventListener("click", () => downloadGeneratedImage(generatedImagePreviewSource));
+
+  modal.querySelector(".generated-image-preview__share")
+    .addEventListener("click", shareGeneratedImage);
+
+  return modal;
+}
+
+function openGeneratedImagePreview(source, altText = "AI Astra generated image") {
+  if (!source) return;
+
+  const modal = ensureGeneratedImagePreview();
+  generatedImagePreviewSource = source;
+
+  const image = modal.querySelector(".generated-image-preview__image");
+  image.src = source;
+  image.alt = altText;
+
+  modal.hidden = false;
+  document.body.classList.add("image-preview-open");
+}
+
+function closeGeneratedImagePreview() {
+  if (!generatedImagePreviewModal) return;
+
+  generatedImagePreviewModal.hidden = true;
+  document.body.classList.remove("image-preview-open");
+}
+
+async function downloadGeneratedImage(source) {
+  if (!source) return;
+
+  try {
+    const blob = await getGeneratedImageBlob(source);
+    const objectUrl = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = getGeneratedImageFileName();
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+  } catch (error) {
+    console.error("Could not download generated image:", error);
+  }
+}
+
+async function shareGeneratedImage() {
+  if (!generatedImagePreviewSource) return;
+
+  try {
+    const blob = await getGeneratedImageBlob(generatedImagePreviewSource);
+
+    const file = new File([blob], getGeneratedImageFileName(), {
+      type: blob.type || "image/png",
+    });
+
+    if (
+      navigator.canShare &&
+      navigator.canShare({ files: [file] }) &&
+      navigator.share
+    ) {
+      await navigator.share({
+        files: [file],
+        title: "AI Astra generated image",
+      });
+      return;
+    }
+
+    await downloadGeneratedImage(generatedImagePreviewSource);
+
+    alert(
+      "Image sharing is not supported in this browser. The image has been downloaded so you can share it manually."
+    );
+  } catch (error) {
+    if (error?.name !== "AbortError") {
+      console.error("Could not share generated image:", error);
+      alert("Could not share this image. Please use Download instead.");
+    }
+  }
+}
+
+function showImageGenerationIndicator(prompt) {
+  removeTypingIndicator();
+  removeImageGenerationIndicator();
+  setWelcomeVisibility(false);
+
+  const row = document.createElement("div");
+  row.className = "message-row assistant image-generation-row";
+  row.id = "imageGenerationIndicator";
+
+  const card = document.createElement("div");
+  card.className = "image-generation-card";
+
+  card.innerHTML = `
+    <div class="image-generation-card__visual" aria-hidden="true">
+      <span class="image-generation-card__sparkle">✦</span>
+      <span class="image-generation-card__shimmer"></span>
+    </div>
+    <div class="image-generation-card__copy">
+      <strong>Creating your image…</strong>
+      <span>AI Astra is bringing your idea to life.</span>
+    </div>`;
+
+  row.appendChild(card);
+  messagesEl.appendChild(row);
+  scrollToBottom();
+}
+
+function removeImageGenerationIndicator() {
+  document.getElementById("imageGenerationIndicator")?.remove();
+}
+
 function createMessageElement(message) {
     const isUser = message.role === "user";
 
