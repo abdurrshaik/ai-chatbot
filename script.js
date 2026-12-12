@@ -1638,17 +1638,17 @@ function showGuestLimitPrompt() {
 
     overlay.querySelector(
       "#guestLimitSignIn"
-    ).addEventListener("click", () => {
-      openAuthModal("login");
-    });
+     ).addEventListener("click", () => {
+        hideGuestLimitPrompt();
+        openAuthModal("login");
+      });
 
     overlay.querySelector(
-      "#guestLimitSignUp"
-    ).addEventListener("click", () => {
-      openAuthModal("signup");
-    });
-  }
-
+       "#guestLimitSignUp"
+     ).addEventListener("click", () => {
+        hideGuestLimitPrompt();
+        openAuthModal("signup");
+      });
   overlay.style.display = "flex";
 }
 
