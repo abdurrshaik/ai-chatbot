@@ -1437,11 +1437,13 @@ console.log("LOGIN BUTTON CLICKED");
     }
 
     closeAuthModal();
-  } catch (error) {
-    if (authStatus) {
-      authStatus.textContent =
-        error.message || "Login failed.";
-    }
+  
+} catch (error) {
+  console.error("LOGIN ERROR:", error);
+
+  if (authStatus) {
+    authStatus.textContent =
+      error.code + ": " + error.message;
   }
 }
 
