@@ -4112,3 +4112,13 @@ body.image-preview-open {
     display: block;
     width: 100%;
 }
+
+
+/* Full Name, Email and Password same size */
+#authFullName,
+#authEmail,
+#authPassword {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
