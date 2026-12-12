@@ -1295,6 +1295,9 @@ if (authFullName) {
 function closeAuthModal() {
   if (authModal) authModal.hidden = true;
 }
+if (closeAuthBtn) {
+  closeAuthBtn.addEventListener("click", closeAuthModal);
+}
 
 // =====================================
 // SETTINGS SCREEN NAVIGATION
