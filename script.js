@@ -1643,14 +1643,18 @@ function showGuestLimitPrompt() {
         openAuthModal("login");
       });
 
+    
     overlay.querySelector(
        "#guestLimitSignUp"
      ).addEventListener("click", () => {
         hideGuestLimitPrompt();
         openAuthModal("signup");
       });
+  }
+
   overlay.style.display = "flex";
 }
+
 
 function hideGuestLimitPrompt() {
   const overlay = document.getElementById(
