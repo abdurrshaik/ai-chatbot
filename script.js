@@ -1446,7 +1446,7 @@ console.log("LOGIN BUTTON CLICKED");
       error.code + ": " + error.message;
   }
 }
-
+}
 async function handleLogout() {
   try {
     await signOut(auth);
