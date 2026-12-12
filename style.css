@@ -4031,3 +4031,54 @@ body.image-preview-open {
         animation: none;
     }
 }
+/* =====================================
+   AI ASTRA - VOICE MODE LIGHT THEME
+===================================== */
+
+:root[data-theme="light"] .voice-overlay {
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(130, 155, 255, 0.22),
+            transparent 60%
+        ),
+        linear-gradient(135deg, #e9f4ff, #f2eaff, #fceaff) !important;
+
+    color: #252b43 !important;
+}
+
+:root[data-theme="light"] .voice-title {
+    color: #252b43 !important;
+}
+
+:root[data-theme="light"] .voice-status {
+    color: #69738d !important;
+}
+
+:root[data-theme="light"] .voice-close {
+    background: rgba(255, 255, 255, 0.8) !important;
+    color: #3545a0 !important;
+    border: 1px solid #dce3f5 !important;
+}
+
+:root[data-theme="light"] .voice-controls button {
+    background: rgba(255, 255, 255, 0.85) !important;
+    color: #3545a0 !important;
+    border: 1px solid #dce3f5 !important;
+}
+
+:root[data-theme="light"] .voice-controls .voice-start {
+    background: linear-gradient(135deg, #6578ed, #9275e9) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+}
+
+:root[data-theme="light"] .voice-controls button:disabled {
+    opacity: 0.45;
+}
+
+:root[data-theme="light"] .voice-orb {
+    box-shadow:
+        0 0 35px rgba(70, 130, 255, 0.35),
+        0 0 90px rgba(120, 70, 255, 0.20);
+}
