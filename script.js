@@ -237,6 +237,8 @@ const openLoginBtn = document.getElementById("openLoginBtn");
 // Authentication
 const authModal = document.getElementById("authModal");
 const authForm = document.getElementById("authForm");
+const authFullNameGroup = document.getElementById("authFullNameGroup");
+const authFullName = document.getElementById("authFullName");
 const authEmail = document.getElementById("authEmail");
 const authPassword = document.getElementById("authPassword");
 const authTitle = document.getElementById("authTitle");
@@ -1242,32 +1244,54 @@ function updateAuthUI(user) {
     if (loggedInView) loggedInView.hidden = true;
   }
 }
+
 function openAuthModal(mode = "login") {
   if (!authModal) return;
 
+  const isSignup = mode === "signup";
+
   if (authTitle) {
-    authTitle.textContent =
-      mode === "signup"
-        ? "Create your AI Astra account"
-        : "Welcome to AI Astra";
+    authTitle.textContent = isSignup
+      ? "Create your AI Astra account"
+      : "Welcome to AI Astra";
   }
 
   if (authDescription) {
-    authDescription.textContent =
-      mode === "signup"
-        ? "Create an account to save your chats."
-        : "Log in to continue.";
+    authDescription.textContent = isSignup
+      ? "Create an account to save your chats."
+      : "Log in to continue.";
+  }
+
+  // Show Full Name only during signup
+  if (authFullNameGroup) {
+    authFullNameGroup.hidden = !isSignup;
+  }
+
+  if (authFullName) {
+    authFullName.required = isSignup;
+    authFullName.value = "";
+  }
+
+  if (authPassword) {
+    authPassword.autocomplete = isSignup
+      ? "new-password"
+      : "current-password";
   }
 
   if (authStatus) authStatus.textContent = "";
 
-  if (authForm) {
-    authForm.reset();
+  if (authForm) authForm.reset();
+
+  // Restore required after resetting
+  if (authFullName) {
+    authFullName.required = isSignup;
   }
 
   if (authModal) authModal.hidden = false;
 
-  if (authEmail) {
+  if (isSignup && authFullName) {
+    authFullName.focus();
+  } else if (authEmail) {
     authEmail.focus();
   }
 }
@@ -1330,14 +1354,16 @@ function goBackToSettings() {
   activeSettingsScreen = "settings";
 }
 
+
 async function handleSignUp() {
+  const fullName = authFullName?.value.trim();
   const email = authEmail?.value.trim();
   const password = authPassword?.value;
 
-  if (!email || !password) {
+  if (!fullName || !email || !password) {
     if (authStatus) {
       authStatus.textContent =
-        "Enter your email and password.";
+        "Enter your full name, email and password.";
     }
     return;
   }
@@ -1347,11 +1373,16 @@ async function handleSignUp() {
       authStatus.textContent = "Creating account...";
     }
 
-    await createUserWithEmailAndPassword(
+    const userCredential = await createUserWithEmailAndPassword(
       auth,
       email,
       password
     );
+
+    // Save the user's full name in Firebase Authentication
+    await updateProfile(userCredential.user, {
+      displayName: fullName
+    });
 
     if (authStatus) {
       authStatus.textContent =
@@ -1359,13 +1390,17 @@ async function handleSignUp() {
     }
 
     closeAuthModal();
+
   } catch (error) {
+    console.error("Sign Up Error:", error);
+
     if (authStatus) {
       authStatus.textContent =
         error.message || "Account creation failed.";
     }
   }
 }
+
 
 async function handleLogin() {
   const email = authEmail?.value.trim();
