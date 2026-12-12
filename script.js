@@ -1299,6 +1299,11 @@ if (closeAuthBtn) {
   closeAuthBtn.addEventListener("click", closeAuthModal);
 }
 
+if (loginBtn) {
+  loginBtn.addEventListener("click", handleLogin);
+}
+
+
 // =====================================
 // SETTINGS SCREEN NAVIGATION
 // =====================================
