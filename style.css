@@ -781,13 +781,15 @@ body {
     object-fit: contain;
 }
 
+
 .auth-box h2 {
-    margin: 0 0 9px;
+    margin: 0 0 5px;
     color: #111827;
-    font-size: 25px;
+    font-size: 20px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.2;
 }
+
 
 .auth-box #authDescription {
     margin: 0 0 22px;
@@ -803,24 +805,26 @@ body {
     text-align: left;
 }
 
+
 .auth-box label {
-    margin-top: 5px;
+    margin-top: 3px;
     color: #374151;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
 }
+
 
 .auth-box input {
     width: 100%;
     min-width: 0;
-    font-size: 16px;
+    font-size: 14px;
 }
 
 .auth-box input[type="text"],
 .auth-box input[type="email"],
 .auth-box input[type="password"] {
-    min-height: 46px;
-    padding: 12px 14px;
+    min-height: 38px;
+    padding: 8px 12px;
     border: 1px solid #d1d5db;
     border-radius: 10px;
     outline: none;
@@ -835,6 +839,7 @@ body {
     border-color: #6366f1;
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.13);
 }
+
 .auth-box button {
     font-family: inherit;
     cursor: pointer;
@@ -872,20 +877,22 @@ body {
     background: #4338ca;
 }
 
+
 /* Google Sign-In Button */
 .auth-box .auth-google-btn {
     width: 100%;
-    min-height: 46px;
-    margin-top: 12px;
+    min-height: 40px;
+    margin-top: 6px;
     border: 1px solid #d1d5db;
     border-radius: 10px;
     background: #ffffff;
     color: #374151;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease;
 }
+
 
 .auth-box .auth-google-btn:hover {
     background: #f3f4f6;
@@ -1258,14 +1265,17 @@ body {
         border-radius: 18px;
     }
 
-    .auth-box .auth-logo,
-    .auth-box img,
-    .auth-logo {
-        width: 50px;
-        height: 50px;
-        max-width: 50px;
-        max-height: 50px;
-    }
+    
+.auth-box .auth-logo,
+.auth-box img,
+.auth-logo {
+    width: 38px;
+    height: 38px;
+    max-width: 38px;
+    max-height: 38px;
+    object-fit: contain;
+}
+
 
    /* =====================================
    FINAL MOBILE FULL-SCREEN SIDEBAR
