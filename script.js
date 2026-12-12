@@ -7,8 +7,7 @@ import {
   signOut,
   updateProfile,
   GoogleAuthProvider,
-  signInWithRedirect,
-  getRedirectResult,
+  signInWithPopup,
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 
 import {
@@ -3687,54 +3686,30 @@ googleProvider.setCustomParameters({
 googleSignInBtn?.addEventListener("click", async () => {
   try {
     if (authStatus) {
-      authStatus.textContent = "Redirecting to Google...";
+      authStatus.textContent = "Opening Google Sign-In...";
     }
 
-    await signInWithRedirect(auth, googleProvider);
+    const result = await signInWithPopup(auth, googleProvider);
 
-  } catch (error) {
-    console.error("Google Sign-In Error:", error);
-        if (authStatus) {
-      authStatus.textContent =
-        error.message || "Google sign-in failed.";
-    }
-  }
-});
-
-// Handle Google Sign-In Redirect Result
-getRedirectResult(auth)
-  .then((result) => {
-    if (result?.user) {
+    if (result.user) {
       closeAuthModal();
 
       if (authStatus) {
         authStatus.textContent = "Google sign-in successful!";
       }
+
+      console.log("Google Sign-In Successful:", result.user);
     }
-  })
-  .catch((error) => {
-    console.error("Google Redirect Error:", error);
+
+  } catch (error) {
+    console.error("Google Sign-In Error:", error);
 
     if (authStatus) {
       authStatus.textContent =
         error.message || "Google sign-in failed.";
     }
-  });
-
-authForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  handleLogin();
+  }
 });
-
-closeAuthBtn?.addEventListener(
-  "click",
-  closeAuthModal
-);
-
-logoutBtn?.addEventListener(
-  "click",
-  handleLogout
-);
 
 // =====================================
 // SETTINGS AND PROFILE EVENTS
