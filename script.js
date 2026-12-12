@@ -1407,6 +1407,8 @@ async function handleSignUp() {
 
 
 async function handleLogin() {
+console.log("LOGIN BUTTON CLICKED");
+  
   const email = authEmail?.value.trim();
   const password = authPassword?.value;
 
