@@ -3999,6 +3999,7 @@ window.addEventListener("beforeunload", () => {
 // =====================================
 
 onAuthStateChanged(auth, (user) => {
+  console.log("AI Astra Firebase Auth User:", user);
   currentUser = user || null;
   if (currentUser) {
   hideGuestLimitPrompt();
