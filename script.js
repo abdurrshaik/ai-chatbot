@@ -1262,15 +1262,11 @@ function openAuthModal(mode = "login") {
       : "Log in to continue.";
   }
 
-  // Show Full Name only during signup
-  if (authFullNameGroup) {
-    authFullNameGroup.hidden = !isSignup;
-  }
-
-  if (authFullName) {
-    authFullName.required = isSignup;
+  // Keep Full Name visible on both Login and Signup
+if (authFullName) {
+    authFullName.required = false;
     authFullName.value = "";
-  }
+}
 
   if (authPassword) {
     authPassword.autocomplete = isSignup
