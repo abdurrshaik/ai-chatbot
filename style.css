@@ -751,13 +751,14 @@ body {
     display: none !important;
 }
 
+
 .auth-box {
     position: relative;
     width: 100%;
-    max-width: 400px;
-    max-height: 90%;
-    padding: 30px 26px;
-    overflow-y: auto;
+    max-width: 360px;
+    max-height: 85vh;
+    padding: 18px 22px;
+    overflow: hidden;
     border: 1px solid #e5e7eb;
     border-radius: 22px;
     background: white;
@@ -765,6 +766,7 @@ body {
     text-align: center;
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
 }
+
 
 .auth-box .auth-logo,
 .auth-box img,
