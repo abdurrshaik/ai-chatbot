@@ -1028,6 +1028,34 @@ function createMessageElement(message) {
         } else {
         bubble.innerHTML = DOMPurify.sanitize(
             marked.parse(messageText)
+          
+        // Add Copy button to every code block
+        bubble.querySelectorAll("pre").forEach((pre) => {
+            const code = pre.querySelector("code");
+            const copyCodeBtn = document.createElement("button");
+
+            copyCodeBtn.type = "button";
+            copyCodeBtn.className = "code-copy-btn";
+            copyCodeBtn.textContent = "Copy";
+
+            copyCodeBtn.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(
+                        code ? code.textContent : pre.textContent
+                    );
+
+                    copyCodeBtn.textContent = "Copied!";
+                    setTimeout(() => {
+                        copyCodeBtn.textContent = "Copy";
+                    }, 1500);
+                } catch (error) {
+                    console.error("Code copy failed:", error);
+                }
+            });
+
+            pre.appendChild(copyCodeBtn);
+        });
+
         );
 
                 // Display generated images from the current session or IndexedDB.
