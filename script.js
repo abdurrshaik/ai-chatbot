@@ -1026,7 +1026,8 @@ function createMessageElement(message) {
         }
 
         } else {
-        bubble.innerHTML = DOMPurify.sanitize(marked.parse(messageText)
+        bubble.innerHTML = DOMPurify.sanitize(
+            marked.parse(messageText));
             
           
         // Add Copy button to every code block
@@ -1056,7 +1057,6 @@ function createMessageElement(message) {
             pre.appendChild(copyCodeBtn);
         });
 
-        );
 
                 // Display generated images from the current session or IndexedDB.
         const generatedImageSource =
