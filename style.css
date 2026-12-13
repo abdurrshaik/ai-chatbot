@@ -4136,3 +4136,48 @@ body.image-preview-open {
     width: 100%;
     box-sizing: border-box;
 }
+
+
+/* AI ASTRA RESPONSE TOOLBAR */
+
+.response-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 4px 0;
+}
+
+.response-toolbar button {
+    background: transparent;
+    color: inherit;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: 0.2s ease;
+}
+
+.response-toolbar button:hover {
+    background: rgba(128, 128, 128, 0.15);
+    opacity: 1;
+}
+
+.response-toolbar button.selected {
+    background: rgba(80, 150, 255, 0.2);
+    opacity: 1;
+}
+
+@media (max-width: 600px) {
+    .response-toolbar {
+        gap: 4px;
+    }
+
+    .response-toolbar button {
+        padding: 6px;
+        font-size: 12px;
+    }
+}
