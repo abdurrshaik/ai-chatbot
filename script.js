@@ -777,6 +777,12 @@ function clearPendingImages() {
 }
 
 
+function stopAIResponse() {
+    if (activeChatController) {
+        activeChatController.abort();
+    }
+}
+
 
 function updateSendButtonState() {
     if (!sendBtn || !userInput) return;
