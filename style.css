@@ -4217,3 +4217,25 @@ body.image-preview-open {
     align-self: flex-start;
     margin-top: 8px;
 }
+
+
+/* OUTLINE RESPONSE ICONS */
+
+.response-toolbar button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+}
+
+.response-toolbar button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
