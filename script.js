@@ -4082,10 +4082,16 @@ userInput?.addEventListener("keydown", (event) => {
 });
 
 // Chat form
-chatForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
 
-  sendPrompt(userInput?.value || "");
+chatForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (isGenerating) {
+        stopAIResponse();
+        return;
+    }
+
+    sendPrompt(userInput?.value || "");
 });
 
 // Enable Send button when typing
