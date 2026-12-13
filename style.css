@@ -4181,3 +4181,27 @@ body.image-preview-open {
         font-size: 12px;
     }
 }
+
+/* CODE BLOCK COPY BUTTON */
+
+.msg-bubble pre {
+    position: relative;
+}
+
+.code-copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 5px 10px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.15);
+    color: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.code-copy-btn:hover {
+    background: rgba(128, 128, 128, 0.3);
+}
+
