@@ -971,6 +971,23 @@ function removeImageGenerationIndicator() {
   document.getElementById("imageGenerationIndicator")?.remove();
 }
 
+
+function speakText(text) {
+    if (!("speechSynthesis" in window)) {
+        alert("Speech is not supported in this browser.");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-IN";
+    speech.rate = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+
+
 function createMessageElement(message) {
     const isUser = message.role === "user";
 
