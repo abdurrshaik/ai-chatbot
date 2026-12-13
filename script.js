@@ -346,6 +346,7 @@ let imageModeActive = false;
 let imageModeIndicator = null;
 
 let isGenerating = false;
+let activeChatController = null;
 let unsubscribeHistory = null;
 
 // Voice state
@@ -775,15 +776,26 @@ function clearPendingImages() {
   renderAttachmentPreview();
 }
 
+
+
 function updateSendButtonState() {
-  if (!sendBtn || !userInput) return;
+    if (!sendBtn || !userInput) return;
 
-  const hasText = userInput.value.trim().length > 0;
-  const hasImages = pendingImages.length > 0;
+    if (isGenerating) {
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = "⏹";
+        sendBtn.title = "Stop generating";
+        return;
+    }
 
-  sendBtn.disabled =
-    isGenerating || (!hasText && !hasImages);
+    const hasText = userInput.value.trim().length > 0;
+    const hasImages = pendingImages.length > 0;
+
+    sendBtn.disabled = !hasText && !hasImages;
+    sendBtn.innerHTML = "↑";
+    sendBtn.title = "Send message";
 }
+
 
 function autoResizeTextarea() {
   if (!userInput) return;
