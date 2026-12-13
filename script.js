@@ -1161,7 +1161,7 @@ if (!isUser) {
 
     copyBtn.addEventListener("click", async () => {
         await navigator.clipboard.writeText(messageText);
-        copyBtn.textContent = "✓ Copied";
+        copyBtn.innerHTML = getToolbarIcon("copy");
         setTimeout(() => {
             copyBtn.innerHTML = getToolbarIcon("copy");
         }, 1500);
@@ -1214,7 +1214,7 @@ if (!isUser) {
             }
         } else {
             await navigator.clipboard.writeText(messageText);
-            shareBtn.textContent = "✓ Copied";
+            shareBtn.innerHTML = getToolbarIcon("copy");
         }
     });
 
