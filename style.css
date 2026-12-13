@@ -4205,3 +4205,15 @@ body.image-preview-open {
     background: rgba(128, 128, 128, 0.3);
 }
 
+
+/* Keep AI response toolbar below the message */
+
+.message-row.assistant {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.response-toolbar {
+    align-self: flex-start;
+    margin-top: 8px;
+}
