@@ -3020,6 +3020,13 @@ async function sendPrompt(rawText) {
       }
     }
   } catch (error) {
+    
+    if (error.name === "AbortError") {
+        removeTypingIndicator();
+        removeImageGenerationIndicator();
+        return;
+    }
+
     removeTypingIndicator();
     removeImageGenerationIndicator();
 
