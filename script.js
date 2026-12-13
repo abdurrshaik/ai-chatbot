@@ -2797,8 +2797,10 @@ async function sendPrompt(rawText) {
     currentChatId = createChatId();
   }
 
+  activeChatController = new AbortController();
+  
   isGenerating = true;
-
+  
   updateSendButtonState();
 
   userInput.value = "";
