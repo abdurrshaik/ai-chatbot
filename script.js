@@ -1157,25 +1157,25 @@ if (!isUser) {
     // Copy button
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
-    copyBtn.textContent = "📋";
+    copyBtn.innerHTML = getToolbarIcon("copy");
 
     copyBtn.addEventListener("click", async () => {
         await navigator.clipboard.writeText(messageText);
         copyBtn.textContent = "✓ Copied";
         setTimeout(() => {
-            copyBtn.textContent = "📋";
+            copyBtn.innerHTML = getToolbarIcon("copy");
         }, 1500);
     });
 
     // Like button
     const likeBtn = document.createElement("button");
     likeBtn.type = "button";
-    likeBtn.textContent = "👍";
+    likeBtn.innerHTML = getToolbarIcon("like");
 
     // Dislike button
     const dislikeBtn = document.createElement("button");
     dislikeBtn.type = "button";
-    dislikeBtn.textContent = "👎";
+    dislikeBtn.innerHTML = getToolbarIcon("dislike");
 
     likeBtn.addEventListener("click", () => {
         likeBtn.classList.toggle("selected");
@@ -1190,8 +1190,7 @@ if (!isUser) {
     // Hear button
     const hearBtn = document.createElement("button");
     hearBtn.type = "button";
-             hearBtn.textContent = "🔊";
-
+             hearBtn.innerHTML = getToolbarIcon("hear");
     hearBtn.addEventListener("click", () => {
         speakText(messageText);
     });
@@ -1199,7 +1198,7 @@ if (!isUser) {
     // Share button
     const shareBtn = document.createElement("button");
     shareBtn.type = "button";
-    shareBtn.textContent = "↗";
+    shareBtn.innerHTML = getToolbarIcon("share");
 
     shareBtn.addEventListener("click", async () => {
         if (navigator.share) {
