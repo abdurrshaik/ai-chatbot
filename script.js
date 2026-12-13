@@ -2741,7 +2741,7 @@ async function requestGeneratedImage(prompt) {
     `${WORKER_URL}/generate-image`,
     {
       method: "POST",
-
+      signal: activeChatController.signal,
       headers: {
         "Content-Type": "application/json"
       },
