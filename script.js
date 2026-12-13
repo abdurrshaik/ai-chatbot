@@ -1144,13 +1144,13 @@ if (!isUser) {
     // Copy button
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
-    copyBtn.textContent = "📋 Copy";
+    copyBtn.textContent = "📋";
 
     copyBtn.addEventListener("click", async () => {
         await navigator.clipboard.writeText(messageText);
         copyBtn.textContent = "✓ Copied";
         setTimeout(() => {
-            copyBtn.textContent = "📋 Copy";
+            copyBtn.textContent = "📋";
         }, 1500);
     });
 
@@ -1177,7 +1177,7 @@ if (!isUser) {
     // Hear button
     const hearBtn = document.createElement("button");
     hearBtn.type = "button";
-    hearBtn.textContent = "🔊 Hear";
+             hearBtn.textContent = "🔊";
 
     hearBtn.addEventListener("click", () => {
         speakText(messageText);
@@ -1186,7 +1186,7 @@ if (!isUser) {
     // Share button
     const shareBtn = document.createElement("button");
     shareBtn.type = "button";
-    shareBtn.textContent = "↗ Share";
+    shareBtn.textContent = "↗";
 
     shareBtn.addEventListener("click", async () => {
         if (navigator.share) {
