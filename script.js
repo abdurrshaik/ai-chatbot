@@ -972,17 +972,46 @@ function removeImageGenerationIndicator() {
 }
 
 
-function speakText(text) {
+
+let activeSpeechButton = null;
+
+function speakText(text, button) {
     if (!("speechSynthesis" in window)) {
         alert("Speech is not supported in this browser.");
         return;
     }
 
+    // If already playing, stop it
+    if (
+        window.speechSynthesis.speaking &&
+        activeSpeechButton === button
+    ) {
+        window.speechSynthesis.cancel();
+        activeSpeechButton = null;
+        button.innerHTML = getToolbarIcon("hear");
+        return;
+    }
+
+    // Stop previous speech
     window.speechSynthesis.cancel();
+
+    activeSpeechButton = button;
 
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = "en-IN";
     speech.rate = 1;
+
+    button.textContent = "⏹";
+
+    speech.onend = () => {
+        button.innerHTML = getToolbarIcon("hear");
+        activeSpeechButton = null;
+    };
+
+    speech.onerror = () => {
+        button.innerHTML = getToolbarIcon("hear");
+        activeSpeechButton = null;
+    };
 
     window.speechSynthesis.speak(speech);
 }
@@ -1191,9 +1220,10 @@ if (!isUser) {
     const hearBtn = document.createElement("button");
     hearBtn.type = "button";
              hearBtn.innerHTML = getToolbarIcon("hear");
-    hearBtn.addEventListener("click", () => {
-        speakText(messageText);
-    });
+    
+hearBtn.addEventListener("click", () => {
+    speakText(messageText, hearBtn);
+});
 
     // Share button
     const shareBtn = document.createElement("button");
