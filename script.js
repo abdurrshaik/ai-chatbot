@@ -1105,7 +1105,90 @@ function createMessageElement(message) {
         }
     }
 
-    row.appendChild(bubble);
+    
+row.appendChild(bubble);
+
+// AI response toolbar
+if (!isUser) {
+    const toolbar = document.createElement("div");
+    toolbar.className = "response-toolbar";
+
+    // Copy button
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.textContent = "📋 Copy";
+
+    copyBtn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(messageText);
+        copyBtn.textContent = "✓ Copied";
+        setTimeout(() => {
+            copyBtn.textContent = "📋 Copy";
+        }, 1500);
+    });
+
+    // Like button
+    const likeBtn = document.createElement("button");
+    likeBtn.type = "button";
+    likeBtn.textContent = "👍";
+
+    // Dislike button
+    const dislikeBtn = document.createElement("button");
+    dislikeBtn.type = "button";
+    dislikeBtn.textContent = "👎";
+
+    likeBtn.addEventListener("click", () => {
+        likeBtn.classList.toggle("selected");
+        dislikeBtn.classList.remove("selected");
+    });
+
+    dislikeBtn.addEventListener("click", () => {
+        dislikeBtn.classList.toggle("selected");
+        likeBtn.classList.remove("selected");
+    });
+
+    // Hear button
+    const hearBtn = document.createElement("button");
+    hearBtn.type = "button";
+    hearBtn.textContent = "🔊 Hear";
+
+    hearBtn.addEventListener("click", () => {
+        speakText(messageText);
+    });
+
+    // Share button
+    const shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.textContent = "↗ Share";
+
+    shareBtn.addEventListener("click", async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "AI Astra response",
+                    text: messageText
+                });
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Share error:", error);
+                }
+            }
+        } else {
+            await navigator.clipboard.writeText(messageText);
+            shareBtn.textContent = "✓ Copied";
+        }
+    });
+
+    toolbar.append(
+        copyBtn,
+        likeBtn,
+        dislikeBtn,
+        hearBtn,
+        shareBtn
+    );
+
+    row.appendChild(toolbar);
+}
+
 
     // Display message timestamp when enabled
     const showTimestamps =
