@@ -1026,8 +1026,8 @@ function createMessageElement(message) {
         }
 
         } else {
-        bubble.innerHTML = DOMPurify.sanitize(
-            marked.parse(messageText)
+        bubble.innerHTML = DOMPurify.sanitize(marked.parse(messageText)
+            
           
         // Add Copy button to every code block
         bubble.querySelectorAll("pre").forEach((pre) => {
