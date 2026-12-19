@@ -377,6 +377,7 @@ let attachmentPreviewEl = null;
 
 const ASTRA_THEME_KEY = "ai_astra_theme";
 
+
 function applyAstraTheme(theme) {
   const selectedTheme = theme === "light" ? "light" : "dark";
 
@@ -386,7 +387,27 @@ function applyAstraTheme(theme) {
   );
 
   localStorage.setItem(ASTRA_THEME_KEY, selectedTheme);
+
+  // Automatically switch all AI Astra logos
+  const logoFile = selectedTheme === "light"
+    ? "./astra-logo-light.jpg.jpeg?v=3"
+    : "./astra-logo-dark.jpg.jpeg?v=3";
+
+  document.querySelectorAll(
+    ".logo-image, .header-logo, .auth-logo"
+  ).forEach(logo => {
+    logo.src = logoFile;
+  });
+
+  // Switch browser icons
+  document.querySelectorAll(
+    'link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]'
+  ).forEach(icon => {
+    icon.href = logoFile;
+    icon.type = "image/jpeg";
+  });
 }
+
 
 function loadAstraTheme() {
   const savedTheme = localStorage.getItem(ASTRA_THEME_KEY) || "dark";
