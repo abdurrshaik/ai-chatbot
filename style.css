@@ -1508,14 +1508,17 @@ body {
     gap: 10px;
 }
 
+
 .logo-image {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
     object-fit: cover;
-    border-radius: 50%;
+    object-position: center;
+    border-radius: 12px;
     display: block;
 }
+
 
 /* =========================================
    AI ASTRA - DARK THEME
