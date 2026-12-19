@@ -245,13 +245,17 @@ body {
     background: white;
 }
 
+
 .header img,
 .header-logo {
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px;
 }
+
 
 .header h1,
 .header h2,
@@ -768,18 +772,21 @@ body {
 }
 
 
+
 .auth-box .auth-logo,
 .auth-box img,
 .auth-logo {
     display: block;
-    width: 58px;
-    height: 58px;
-    max-width: 58px;
-    max-height: 58px;
+    width: 68px;
+    height: 68px;
+    max-width: 68px;
+    max-height: 68px;
     margin: 0 auto 16px;
-    border-radius: 12px;
-    object-fit: contain;
+    border-radius: 14px;
+    object-fit: cover;
+    object-position: center;
 }
+
 
 
 .auth-box h2 {
