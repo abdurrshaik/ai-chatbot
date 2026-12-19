@@ -250,8 +250,8 @@ body {
 .header img,
 .header-logo {
     flex-shrink: 0;
-    width: 52px;
-    height: 52px;
+    width: 60px;
+    height: 60px;
     object-fit: cover;
     object-position: center;
     border-radius: 12px;
