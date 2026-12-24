@@ -724,5 +724,17 @@
 <!-- Chatbot and Firebase Functionality -->
 <script type="module" src="./script.js"></script>
 
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(() => console.log("AI Astra Service Worker registered"))
+        .catch((error) => console.error("Service Worker error:", error));
+    });
+  }
+</script>
+
+    
 </body>
 </html>
