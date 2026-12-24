@@ -1,6 +1,7 @@
+
 {
   "name": "AI Astra",
-"short_name": "AI Astra",
+  "short_name": "AI Astra",
   "description": "Your personal AI assistant",
   "start_url": "./",
   "scope": "./",
@@ -8,11 +9,18 @@
   "background_color": "#0f172a",
   "theme_color": "#4f46e5",
   "icons": [
-    {
-      "src": "./chatbot-logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+  {
+    "src": "./astra-logo-dark.jpg.jpeg",
+    "sizes": "1024x1024",
+    "type": "image/jpeg",
+    "purpose": "any"
+  },
+  {
+    "src": "./astra-logo-light.jpg.jpeg",
+    "sizes": "1024x1024",
+    "type": "image/jpeg",
+    "purpose": "any"
+  }
+]
+
 }
