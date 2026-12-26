@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import {
-    getAuth,
+    auth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     signOut,
@@ -8,7 +8,7 @@ import {
     updateProfile,
     GoogleAuthProvider,
     signInWithPopup
-} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+} from "./firebase.js";
 
 import {
     getFirestore,
