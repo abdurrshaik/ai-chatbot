@@ -778,19 +778,21 @@ body {
 
 
 
+
 .auth-box .auth-logo,
 .auth-box img,
 .auth-logo {
     display: block;
-    width: 68px;
-    height: 68px;
-    max-width: 68px;
-    max-height: 68px;
+    width: 88px;
+    height: 88px;
+    max-width: 88px;
+    max-height: 88px;
     margin: 0 auto 16px;
-    border-radius: 14px;
+    border-radius: 16px;
     object-fit: cover;
     object-position: center;
 }
+
 
 
 
