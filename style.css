@@ -55,12 +55,15 @@ body {
     font-weight: bold;
 }
 
+
 .sidebar img {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
     object-fit: contain;
+    border-radius: 12px;
 }
+
 
 .sidebar button {
     font-family: inherit;
