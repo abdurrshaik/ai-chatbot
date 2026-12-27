@@ -10,15 +10,9 @@
   "theme_color": "#4f46e5",
   "icons": [
   {
-    "src": "./astra-logo-dark.jpg.jpeg",
-    "sizes": "1024x1024",
-    "type": "image/jpeg",
-    "purpose": "any"
-  },
-  {
-    "src": "./astra-logo-light.jpg.jpeg",
-    "sizes": "1024x1024",
-    "type": "image/jpeg",
+    "src": "./astra-rounded-light.png",
+    "sizes": "512x512",
+    "type": "image/png",
     "purpose": "any"
   }
 ]
