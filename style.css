@@ -767,7 +767,8 @@ body {
     max-width: 360px;
     max-height: 85vh;
     padding: 18px 22px;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     border: 1px solid #e5e7eb;
     border-radius: 22px;
     background: white;
