@@ -390,8 +390,8 @@ function applyAstraTheme(theme) {
 
   // Automatically switch all AI Astra logos
   const logoFile = selectedTheme === "light"
-    ? "./astra-logo-light.jpg.jpeg?v=3"
-    : "./astra-logo-dark.jpg.jpeg?v=3";
+    ? "./astra-rounded-light.png?v=4"
+    : "./astra-rounded-dark.png?v=4";
 
   document.querySelectorAll(
     ".logo-image, .header-logo, .auth-logo"
