@@ -1397,6 +1397,40 @@ function showTypingIndicator() {
 // =====================================
 // AUTHENTICATION UI
 // =====================================
+// =====================================
+// SET USER PROFILE AVATAR
+// =====================================
+function setProfileAvatar(element, photoURL, initials) {
+  if (!element) return;
+
+  element.replaceChildren();
+
+  if (photoURL) {
+    const image = document.createElement("img");
+
+    image.src = photoURL;
+    image.alt = "Profile picture";
+    image.referrerPolicy = "no-referrer";
+
+    image.style.width = "100%";
+    image.style.height = "100%";
+    image.style.objectFit = "cover";
+    image.style.borderRadius = "inherit";
+
+    image.onerror = () => {
+      element.textContent = initials;
+    };
+
+    element.appendChild(image);
+  } else {
+    element.textContent = initials;
+  }
+}
+
+
+// =====================================
+// AUTHENTICATION UI
+// =====================================
 function updateAuthUI(user) {
   const signedIn = Boolean(user);
 
@@ -1410,13 +1444,26 @@ function updateAuthUI(user) {
     const initials = getUserInitials(user);
     const displayName = user.displayName || "AI Astra User";
     const email = user.email || "";
+    const photoURL = user.photoURL || "";
 
-    // Header and sidebar avatars
-    headerProfileBtn?.querySelector(".profile-avatar") &&
-      (headerProfileBtn.querySelector(".profile-avatar").textContent = initials);
+    // Header, sidebar and profile picture
+    setProfileAvatar(
+      headerProfileBtn?.querySelector(".profile-avatar"),
+      photoURL,
+      initials
+    );
 
-    sidebarProfileBtn?.querySelector(".profile-avatar") &&
-      (sidebarProfileBtn.querySelector(".profile-avatar").textContent = initials);
+    setProfileAvatar(
+      sidebarProfileBtn?.querySelector(".profile-avatar"),
+      photoURL,
+      initials
+    );
+
+    setProfileAvatar(
+      accountProfileAvatar,
+      photoURL,
+      initials
+    );
 
     // Settings account row
     if (settingsAccountName) {
@@ -1427,11 +1474,7 @@ function updateAuthUI(user) {
       settingsAccountEmail.textContent = email;
     }
 
-    // Account Profile screen
-    if (accountProfileAvatar) {
-      accountProfileAvatar.textContent = initials;
-    }
-
+    // Profile information
     if (accountProfileName) {
       accountProfileName.textContent = displayName;
     }
@@ -1440,7 +1483,6 @@ function updateAuthUI(user) {
       accountProfileEmail.textContent = email;
     }
 
-    // Keep existing authentication UI working
     if (authUserEmail) {
       authUserEmail.textContent = email;
     }
