@@ -4289,6 +4289,13 @@ window.addEventListener("beforeunload", () => {
 onAuthStateChanged(auth, (user) => {
   console.log("AI Astra Firebase Auth User:", user);
   currentUser = user || null;
+  console.log(
+  "Google provider:",
+  user?.providerData?.map(p => ({
+    providerId: p.providerId,
+    hasPhoto: !!p.photoURL
+  }))
+);
   console.log("Google Profile Photo:", user?.photoURL);
   if (currentUser) {
   hideGuestLimitPrompt();
