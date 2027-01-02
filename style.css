@@ -4210,17 +4210,26 @@ body.image-preview-open {
     position: absolute;
     top: 8px;
     right: 8px;
-    padding: 5px 10px;
+    width: 34px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     border: 1px solid rgba(128, 128, 128, 0.35);
     border-radius: 6px;
     background: rgba(128, 128, 128, 0.15);
     color: inherit;
-    font-size: 12px;
     cursor: pointer;
 }
 
 .code-copy-btn:hover {
     background: rgba(128, 128, 128, 0.3);
+}
+
+.code-copy-btn svg {
+    display: block;
+    pointer-events: none;
 }
 
 
