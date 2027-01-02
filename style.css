@@ -1514,7 +1514,7 @@ body {
         gap: 6px;
 
         padding: 10px 12px;
-        background: white;
+        background: var(--astra-bg, #0b0d12);
     }
 
     .chat-form {
