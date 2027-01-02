@@ -589,6 +589,23 @@ body {
     cursor: wait;
 }
 
+/* Hide message input scrollbar */
+
+.chat-input,
+#userInput,
+.chat-form textarea {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.chat-input::-webkit-scrollbar,
+#userInput::-webkit-scrollbar,
+.chat-form textarea::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
 /* Attach button */
 
 .attachment-wrapper {
