@@ -1112,57 +1112,62 @@ function createMessageElement(message) {
             
           
         // Add Copy button to every code block
+// Add ChatGPT-style code boxes
 bubble.querySelectorAll("pre").forEach((pre) => {
     const code = pre.querySelector("code");
+
+    // Detect programming language
+    const languageClass = code?.className.match(/language-([\w+#.-]+)/);
+    const language = languageClass
+        ? languageClass[1].toUpperCase()
+        : "CODE";
+
+    // Create code header
+    const header = document.createElement("div");
+    header.className = "code-block-header";
+
+    const languageLabel = document.createElement("span");
+    languageLabel.className = "code-language";
+    languageLabel.textContent = language;
+
+    // Create copy button
     const copyCodeBtn = document.createElement("button");
+    copyCodeBtn.type = "button";
+    copyCodeBtn.className = "code-copy-btn";
+    copyCodeBtn.setAttribute("aria-label", "Copy code");
 
     const copyIcon = `
-        <svg xmlns="http://www.w3.org/2000/svg"
-             width="19" height="19" viewBox="0 0 24 24"
-             fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round"
-             stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="19" height="19"
+             fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
             <rect x="8" y="8" width="13" height="13" rx="2"/>
             <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
         </svg>
     `;
 
     const checkIcon = `
-        <svg xmlns="http://www.w3.org/2000/svg"
-             width="19" height="19" viewBox="0 0 24 24"
-             fill="none" stroke="currentColor"
-             stroke-width="2.2" stroke-linecap="round"
-             stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="19" height="19"
+             fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round">
             <path d="m5 12 4 4L19 6"/>
         </svg>
     `;
 
-    copyCodeBtn.type = "button";
-    copyCodeBtn.className = "code-copy-btn";
     copyCodeBtn.innerHTML = copyIcon;
-    copyCodeBtn.setAttribute("aria-label", "Copy code");
 
     let resetTimer;
 
     copyCodeBtn.addEventListener("click", async () => {
         try {
-            const codeText = code
-                ? code.textContent
-                : (() => {
-                    const clone = pre.cloneNode(true);
-                    clone.querySelector(".code-copy-btn")?.remove();
-                    return clone.textContent;
-                })();
-
-            await navigator.clipboard.writeText(codeText);
+            await navigator.clipboard.writeText(
+                code ? code.textContent : pre.textContent
+            );
 
             clearTimeout(resetTimer);
 
-            // Change Copy icon to Tick
             copyCodeBtn.innerHTML = checkIcon;
             copyCodeBtn.setAttribute("aria-label", "Copied");
 
-            // Return to Copy icon after 5 seconds
             resetTimer = setTimeout(() => {
                 copyCodeBtn.innerHTML = copyIcon;
                 copyCodeBtn.setAttribute("aria-label", "Copy code");
@@ -1173,9 +1178,14 @@ bubble.querySelectorAll("pre").forEach((pre) => {
         }
     });
 
-    pre.appendChild(copyCodeBtn);
-});
+    // Build header
+    header.appendChild(languageLabel);
+    header.appendChild(copyCodeBtn);
 
+    // Add header above code
+    pre.insertBefore(header, pre.firstChild);
+});
+      
                 // Display generated images from the current session or IndexedDB.
         const generatedImageSource =
           typeof message.generatedImageUrl === "string" &&
