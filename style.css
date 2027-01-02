@@ -4320,3 +4320,9 @@ body.image-preview-open {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* Keep composer background consistent on all screens */
+
+.input-area {
+    background: var(--astra-bg) !important;
+}
