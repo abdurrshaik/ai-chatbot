@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#171B3D",
-  "theme_color": "#4f46e5",
+  "background_color": "#080F3D",
+  "theme_color": "#080F3D",
   "icons": [
   {
     "src": "./astra-rounded-light.png",
