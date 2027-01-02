@@ -1112,32 +1112,69 @@ function createMessageElement(message) {
             
           
         // Add Copy button to every code block
-        bubble.querySelectorAll("pre").forEach((pre) => {
-            const code = pre.querySelector("code");
-            const copyCodeBtn = document.createElement("button");
+bubble.querySelectorAll("pre").forEach((pre) => {
+    const code = pre.querySelector("code");
+    const copyCodeBtn = document.createElement("button");
 
-            copyCodeBtn.type = "button";
-            copyCodeBtn.className = "code-copy-btn";
-            copyCodeBtn.textContent = "Copy";
+    const copyIcon = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="19" height="19" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round"
+             stroke-linejoin="round">
+            <rect x="8" y="8" width="13" height="13" rx="2"/>
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+        </svg>
+    `;
 
-            copyCodeBtn.addEventListener("click", async () => {
-                try {
-                    await navigator.clipboard.writeText(
-                        code ? code.textContent : pre.textContent
-                    );
+    const checkIcon = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="19" height="19" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="m5 12 4 4L19 6"/>
+        </svg>
+    `;
 
-                    copyCodeBtn.textContent = "Copied!";
-                    setTimeout(() => {
-                        copyCodeBtn.textContent = "Copy";
-                    }, 1500);
-                } catch (error) {
-                    console.error("Code copy failed:", error);
-                }
-            });
+    copyCodeBtn.type = "button";
+    copyCodeBtn.className = "code-copy-btn";
+    copyCodeBtn.innerHTML = copyIcon;
+    copyCodeBtn.setAttribute("aria-label", "Copy code");
 
-            pre.appendChild(copyCodeBtn);
-        });
+    let resetTimer;
 
+    copyCodeBtn.addEventListener("click", async () => {
+        try {
+            const codeText = code
+                ? code.textContent
+                : (() => {
+                    const clone = pre.cloneNode(true);
+                    clone.querySelector(".code-copy-btn")?.remove();
+                    return clone.textContent;
+                })();
+
+            await navigator.clipboard.writeText(codeText);
+
+            clearTimeout(resetTimer);
+
+            // Change Copy icon to Tick
+            copyCodeBtn.innerHTML = checkIcon;
+            copyCodeBtn.setAttribute("aria-label", "Copied");
+
+            // Return to Copy icon after 5 seconds
+            resetTimer = setTimeout(() => {
+                copyCodeBtn.innerHTML = copyIcon;
+                copyCodeBtn.setAttribute("aria-label", "Copy code");
+            }, 5000);
+
+        } catch (error) {
+            console.error("Code copy failed:", error);
+        }
+    });
+
+    pre.appendChild(copyCodeBtn);
+});
 
                 // Display generated images from the current session or IndexedDB.
         const generatedImageSource =
